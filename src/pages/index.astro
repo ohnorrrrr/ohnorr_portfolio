@@ -1,0 +1,123 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../layouts/site_layout.astro';
+import CaseStudyIndex from '../components/case_study_index.astro';
+import VisualsGrid from '../components/visuals_grid.astro';
+import ExperienceTimeline from '../components/experience_timeline.astro';
+import { SITE_CONFIG } from '../data/site_config';
+
+const workEntries = await getCollection('work');
+const visualEntries = await getCollection('visuals');
+---
+
+<SiteLayout
+  title={SITE_CONFIG.title_default}
+  description={SITE_CONFIG.description}
+>
+  <!-- Hero -->
+  <section class="mx-auto max-w-6xl px-6 sm:px-10 pt-8 sm:pt-16 pb-8">
+    <!-- Top Mono Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-8 border-b border-[var(--border-hairline)] font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span class="text-[var(--ink-accent-warm)]">{SITE_CONFIG.coordinates}</span>
+        <span class="hidden sm:inline opacity-40" aria-hidden="true">·</span>
+        <button
+          type="button"
+          data-theme-toggle
+          aria-pressed="false"
+          title="Switch to Gargantua Mode"
+          class="tactile-transition inline-flex items-center gap-2 uppercase tracking-[0.14em] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+        >
+          <span>MODE:</span>
+          <span data-theme-chip-value class="text-[var(--ink-accent-warm)]">PAPER</span>
+        </button>
+      </div>
+
+      <span class="inline-flex items-center gap-2 text-[var(--ink-primary)]">
+        <span class="relative flex h-2 w-2" aria-hidden="true">
+          <span class="availability-pulse-ring absolute inline-flex h-full w-full rounded-full"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent-dot)]"></span>
+        </span>
+        <span>{SITE_CONFIG.availability}</span>
+      </span>
+    </div>
+
+    <!-- Editorial Headline (Masked Rise Entrance with Serif Descender & Italic Swash Buffer) -->
+    <div class="pt-10 sm:pt-16 max-w-4xl">
+      <h1 class="text-4xl sm:text-6xl lg:text-[4.25rem] leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
+        <span class="hero-mask">
+          <span class="hero-mask-inner font-display font-medium text-[var(--ink-accent)]" style="--hero-delay: 0ms;">
+            {SITE_CONFIG.name}<span class="font-normal text-[var(--ink-muted)]">&nbsp;—</span>
+          </span>
+        </span>{' '}
+        <span class="hero-mask">
+          <span class="hero-mask-inner font-sans font-normal text-[0.68em] sm:text-[0.64em] leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)]" style="--hero-delay: 50ms;">
+            {SITE_CONFIG.hero.intro}
+          </span>
+        </span>{' '}
+        <span class="hero-mask">
+          <span class="hero-mask-inner font-sans font-normal text-[0.68em] sm:text-[0.64em] leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)]" style="--hero-delay: 100ms;">
+            <em class="font-display italic font-medium text-[1.18em] text-[var(--ink-accent-warm)]">
+              {SITE_CONFIG.hero.highlight_primary}
+            </em>{' '}
+            and{' '}
+            <em class="font-display italic font-medium text-[1.18em] text-[var(--ink-primary)]">
+              {SITE_CONFIG.hero.highlight_secondary}
+            </em>
+          </span>
+        </span>
+      </h1>
+
+      <!-- Quiet Interstellar Mono/Italic Line -->
+      <p
+        class="hero-reveal-fade mt-6 font-mono text-xs sm:text-sm italic text-[var(--ink-quote)] tracking-tight"
+        style="--hero-delay: 140ms;"
+      >
+        {SITE_CONFIG.quote}
+      </p>
+
+      <!-- Compact Discipline Strip (Hairline Pills — Zero Orphan Separators on Mobile) -->
+      <div
+        class="hero-reveal-fade mt-8 flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--ink-primary)]"
+        style="--hero-delay: 180ms;"
+      >
+        {SITE_CONFIG.disciplines.map((discipline) => (
+          <span class="inline-flex items-center rounded-full border border-[var(--border-subtle-pill)] bg-[var(--bg-discipline-pill)] px-4 py-2 tracking-tight">
+            {discipline}
+          </span>
+        ))}
+      </div>
+
+      <!-- CTAs with Magnetic Micro-Pull -->
+      <div
+        class="hero-reveal-fade mt-10 flex flex-wrap items-center gap-4"
+        style="--hero-delay: 220ms;"
+      >
+        <a
+          href="#selected_work"
+          data-magnetic="5"
+          class="tactile-transition inline-flex items-center gap-2 rounded-full bg-[var(--accent-brand)] text-[var(--accent-brand-ink)] border border-[var(--accent-brand-border)] px-6 py-4 text-sm font-medium shadow-[var(--shadow-card)] hover:bg-[var(--accent-brand-hover)]"
+        >
+          <span>Explore Work</span>
+          <span class="font-mono text-xs text-[#D8CBB1]" aria-hidden="true">↓</span>
+        </a>
+        <a
+          href="#contact_footer"
+          data-magnetic="5"
+          class="tactile-transition inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-transparent text-[var(--ink-primary)] px-6 py-4 text-sm font-medium hover:border-[var(--border-accent-hover)] hover:text-[var(--ink-accent-warm)] hover:bg-[var(--bg-surface-hover)]"
+        >
+          <span>Get in Touch</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected Case Studies (3-Tab Interactive Index) -->
+  <CaseStudyIndex workEntries={workEntries} />
+
+  <!-- Featured Visuals & Campaigns -->
+  <VisualsGrid visualEntries={visualEntries} />
+
+  <!-- How I Work & Experience Timeline -->
+  <ExperienceTimeline />
+</SiteLayout>

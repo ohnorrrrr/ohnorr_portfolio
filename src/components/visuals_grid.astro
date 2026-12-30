@@ -1,0 +1,86 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import VisualDeckCard from './visual_deck_card.astro';
+
+interface Props {
+  visualEntries: CollectionEntry<'visuals'>[];
+}
+
+const { visualEntries } = Astro.props;
+
+const clientWork = visualEntries
+  .filter((entry) => entry.data.section === 'client_commercial')
+  .sort((a, b) => a.data.order - b.data.order);
+
+const editorialWork = visualEntries
+  .filter((entry) => entry.data.section === 'editorial_concept')
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<section
+  id="featured_visuals"
+  class="mx-auto max-w-6xl px-6 sm:px-10 pt-16 md:pt-24 scroll-mt-24 overflow-x-clip"
+  aria-labelledby="featured_visuals_heading"
+>
+  <div
+    data-reveal
+    class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-[var(--border-hairline)]"
+  >
+    <div class="space-y-2">
+      <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+        02 // Featured Visuals & Campaigns
+      </p>
+      <h2
+        id="featured_visuals_heading"
+        class="font-display text-3xl sm:text-5xl font-medium tracking-tight text-[var(--ink-primary)]"
+      >
+        Music Rollouts, Campaigns & Editorial
+      </h2>
+    </div>
+    <a
+      href="/archive"
+      class="tactile-transition inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-accent)] hover:text-[var(--ink-accent-hover)]"
+    >
+      <span>View Full Archive</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <!-- Subsection A: Client & Commercial Work -->
+  <div class="pt-12 md:pt-16">
+    <div data-reveal class="flex items-center justify-between mb-8">
+      <h3 class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent)]">
+        Client & Commercial Work
+      </h3>
+      <span class="font-mono text-xs text-[var(--ink-muted)]">0{clientWork.length} Selected</span>
+    </div>
+
+    <div
+      data-reveal-stagger="50"
+      class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-x-8 lg:gap-x-10 gap-y-12 md:gap-y-16"
+    >
+      {clientWork.map((entry) => (
+        <VisualDeckCard entry={entry} reveal={true} />
+      ))}
+    </div>
+  </div>
+
+  <!-- Subsection B: Editorial & Concept Series -->
+  <div class="pt-16 md:pt-24 mt-16 md:mt-24 border-t border-[var(--border-hairline)]">
+    <div data-reveal class="flex items-center justify-between mb-8">
+      <h3 class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent)]">
+        Editorial & Concept Series
+      </h3>
+      <span class="font-mono text-xs text-[var(--ink-muted)]">0{editorialWork.length} Series</span>
+    </div>
+
+    <div
+      data-reveal-stagger="50"
+      class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-x-8 lg:gap-x-10 gap-y-12 md:gap-y-16"
+    >
+      {editorialWork.map((entry) => (
+        <VisualDeckCard entry={entry} reveal={true} />
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,731 @@
+media:
+  input: src/assets
+  output: ../../assets
+
+settings:
+  content:
+    merge: true
+
+content:
+  - name: site_settings
+    label: Site Settings & Bio
+    type: file
+    path: src/data/site_config.json
+    format: json
+    fields:
+      - name: name
+        label: Display Name
+        type: string
+        required: true
+      - name: short_name
+        label: Short Name / Monogram
+        type: string
+        required: true
+      - name: title_default
+        label: Default Page Title (SEO)
+        type: string
+        required: true
+      - name: description
+        label: Site Meta Description
+        type: text
+        required: true
+      - name: hero
+        label: Hero Headline Copy
+        type: object
+        fields:
+          - name: intro
+            label: Intro Phrase
+            type: string
+            required: true
+          - name: highlight_primary
+            label: First Italic Highlight
+            type: string
+            required: true
+          - name: highlight_secondary
+            label: Second Italic Highlight
+            type: string
+            required: true
+      - name: email
+        label: Contact Email
+        type: string
+        required: true
+      - name: coordinates
+        label: Location Coordinates
+        type: string
+        required: true
+      - name: availability
+        label: Availability Status Banner
+        type: string
+        required: true
+      - name: quote
+        label: Hero Mono Quote
+        type: string
+        required: true
+      - name: disciplines
+        label: Discipline Pills
+        type: string
+        list: true
+      - name: links
+        label: Profile & Audio Links
+        type: object
+        fields:
+          - name: linkedin
+            label: LinkedIn URL
+            type: string
+            required: true
+          - name: behance
+            label: Behance URL
+            type: string
+            required: true
+          - name: audio
+            label: Audio / Ø Link URL
+            type: string
+            required: true
+      - name: nav_links
+        label: Navigation Drawer Links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Link Label
+            type: string
+            required: true
+          - name: href
+            label: Destination URL / Anchor
+            type: string
+            required: true
+          - name: external
+            label: Opens in New Tab
+            type: boolean
+            default: false
+      - name: workflow_steps
+        label: 4-Step Workflow
+        type: object
+        list: true
+        fields:
+          - name: index
+            label: Step Number (e.g. 01)
+            type: string
+            required: true
+          - name: title
+            label: Step Title
+            type: string
+            required: true
+          - name: description
+            label: Step Description
+            type: text
+            required: true
+      - name: experience_timeline
+        label: Experience Timeline
+        type: object
+        list: true
+        fields:
+          - name: role
+            label: Role Title
+            type: string
+            required: true
+          - name: company
+            label: Company / Client
+            type: string
+            required: true
+          - name: period
+            label: Time Period
+            type: string
+            required: true
+          - name: focus
+            label: Discipline Focus
+            type: select
+            required: true
+            options:
+              values:
+                - Product & Visual
+                - Product UI/UX
+                - Visual & Brand
+          - name: summary
+            label: Role Summary
+            type: text
+            required: true
+
+  - name: work
+    label: Case Studies
+    type: collection
+    path: src/content/work
+    format: yaml-frontmatter
+    filename: '{primary}.mdx'
+    view:
+      fields: [title, discipline_label, year, featured_order]
+      primary: title
+      sort: [featured_order, product_order, brand_order, title, year]
+      search: [title, discipline_label, summary, role]
+    fields:
+      - name: title
+        label: Project Title
+        type: string
+        required: true
+      - name: summary
+        label: One-Line Outcome Summary
+        type: text
+        required: true
+      - name: discipline_label
+        label: Discipline Pill Label
+        type: string
+        required: true
+      - name: categories
+        label: Homepage Tab Categories
+        type: select
+        required: true
+        options:
+          multiple: true
+          values:
+            - value: featured
+              label: All Featured
+            - value: product
+              label: Product UI/UX
+            - value: brand
+              label: Brand & Identity
+      - name: featured_order
+        label: Featured Tab Order
+        type: number
+      - name: product_order
+        label: Product UI/UX Tab Order
+        type: number
+      - name: brand_order
+        label: Brand & Identity Tab Order
+        type: number
+      - name: year
+        label: Year
+        type: string
+        required: true
+      - name: role
+        label: Role
+        type: string
+        required: true
+      - name: timeline
+        label: Timeline
+        type: string
+        required: true
+      - name: scope
+        label: Scope
+        type: string
+        required: true
+      - name: tools
+        label: Tools
+        type: string
+        required: true
+      - name: behance_url
+        label: Behance Case Study URL
+        type: string
+      - name: client_url
+        label: Client Website URL
+        type: string
+      - name: instagram_url
+        label: Instagram URL
+        type: string
+      - name: is_flagship_hybrid
+        label: Flagship Hybrid Layout (Brand + UI Sections)
+        type: boolean
+        default: false
+      - name: frameless
+        label: Frameless Bento Artwork (No Card Border / Radius)
+        type: boolean
+        default: false
+      - name: showcase_layout
+        label: Showcase Layout
+        type: select
+        default: deck
+        options:
+          values:
+            - value: deck
+              label: Presentation Deck (Full-Width Stack)
+            - value: gallery
+              label: Editorial Gallery Grid
+      - name: tldr
+        label: TL;DR Summary
+        type: text
+        required: true
+      - name: cover
+        label: Cover Image
+        type: image
+        required: true
+        options:
+          path: work
+      - name: cover_alt
+        label: Cover Alt Text
+        type: string
+        required: true
+      - name: overview
+        label: 01 — Overview
+        type: text
+        required: true
+      - name: problem
+        label: 02 — Problem
+        type: text
+        required: true
+      - name: approach
+        label: 03 — Approach
+        type: text
+        required: true
+      - name: outcome
+        label: 05 — Outcome
+        type: text
+        required: true
+      - name: highlights
+        label: Approach Key Highlights
+        type: string
+        list: true
+      - name: color_palette
+        label: Color System Swatches
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Swatch Name
+            type: string
+            required: true
+          - name: hex
+            label: Hex Code (e.g. #530F06)
+            type: string
+            required: true
+          - name: role
+            label: Role (Optional)
+            type: string
+      - name: typography_notes
+        label: Typography Pairing Notes
+        type: object
+        list: true
+        fields:
+          - name: family
+            label: Font Family
+            type: string
+            required: true
+          - name: role
+            label: Role
+            type: string
+            required: true
+          - name: note
+            label: Usage Note
+            type: text
+            required: true
+      - name: slides
+        label: Presentation Slides / Standard Gallery
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Slide Image
+            type: image
+            required: true
+            options:
+              path: work
+          - name: alt
+            label: Alt Text
+            type: string
+            required: true
+          - name: caption
+            label: Caption (Optional)
+            type: string
+      - name: gallery_groups
+        label: Multi-Group Showcase Sections (e.g. Saharan Style, Scaleon)
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: Section ID (lowercase_underscores)
+            type: string
+            required: true
+          - name: eyebrow
+            label: Eyebrow Label
+            type: string
+          - name: title
+            label: Group Title
+            type: string
+            required: true
+          - name: description
+            label: Group Description
+            type: text
+          - name: columns
+            label: Grid Columns (2, 3, or 4)
+            type: number
+            default: 2
+            options:
+              min: 2
+              max: 4
+          - name: max_tile_width
+            label: Max Tile Width in px (Optional)
+            type: number
+          - name: slides
+            label: Group Plates
+            type: object
+            list: true
+            fields:
+              - name: src
+                label: Image
+                type: image
+                required: true
+                options:
+                  path: work
+              - name: alt
+                label: Alt Text
+                type: string
+                required: true
+              - name: caption
+                label: Caption (Optional)
+                type: string
+      - name: brand_section
+        label: Flagship Hybrid — Part I (Brand Identity)
+        type: object
+        fields:
+          - name: summary
+            label: Brand Section Summary
+            type: text
+          - name: slides
+            label: Flat Brand Slides (Optional)
+            type: object
+            list: true
+            fields:
+              - name: src
+                label: Image
+                type: image
+                required: true
+                options:
+                  path: work
+              - name: alt
+                label: Alt Text
+                type: string
+                required: true
+              - name: caption
+                label: Caption (Optional)
+                type: string
+          - name: groups
+            label: Brand Sub-Grids (e.g. Roomify 4-Col / 3-Col / 2-Col)
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: Sub-Grid ID
+                type: string
+                required: true
+              - name: eyebrow
+                label: Eyebrow Label
+                type: string
+              - name: title
+                label: Sub-Grid Title
+                type: string
+                required: true
+              - name: description
+                label: Description
+                type: text
+              - name: columns
+                label: Grid Columns (2, 3, or 4)
+                type: number
+                default: 2
+                options:
+                  min: 2
+                  max: 4
+              - name: max_tile_width
+                label: Max Tile Width in px (Optional)
+                type: number
+              - name: slides
+                label: Plates
+                type: object
+                list: true
+                fields:
+                  - name: src
+                    label: Image
+                    type: image
+                    required: true
+                    options:
+                      path: work
+                  - name: alt
+                    label: Alt Text
+                    type: string
+                    required: true
+                  - name: caption
+                    label: Caption (Optional)
+                    type: string
+      - name: ui_section
+        label: Flagship Hybrid — Part II (Mobile App UI/UX)
+        type: object
+        fields:
+          - name: summary
+            label: UI Section Summary
+            type: text
+          - name: slides
+            label: UI Presentation Slides
+            type: object
+            list: true
+            fields:
+              - name: src
+                label: Slide Image
+                type: image
+                required: true
+                options:
+                  path: work
+              - name: alt
+                label: Alt Text
+                type: string
+                required: true
+              - name: caption
+                label: Caption (Optional)
+                type: string
+      - name: body
+        label: Additional Outcome Notes (MDX Body)
+        type: rich-text
+
+  - name: visuals
+    label: Featured Visuals
+    type: collection
+    path: src/content/visuals
+    format: yaml-frontmatter
+    filename: '{primary}.mdx'
+    view:
+      fields: [title, section, order, year]
+      primary: title
+      sort: [order, title, year]
+      search: [title, deliverable, client, summary]
+    fields:
+      - name: title
+        label: Collection Title
+        type: string
+        required: true
+      - name: deliverable
+        label: Deliverable Subtitle
+        type: string
+        required: true
+      - name: deliverables_detail
+        label: Detailed Deliverables Breakdown (Optional)
+        type: text
+      - name: project_tag
+        label: Project Tag Pill (Optional)
+        type: string
+      - name: section
+        label: Homepage Section
+        type: select
+        required: true
+        options:
+          values:
+            - value: client_commercial
+              label: Client & Commercial Work
+            - value: editorial_concept
+              label: Editorial & Concept Series
+      - name: order
+        label: Display Order
+        type: number
+        required: true
+      - name: year
+        label: Year
+        type: string
+        required: true
+      - name: client
+        label: Client / Series Credit
+        type: string
+        required: true
+      - name: summary
+        label: Project Summary
+        type: text
+        required: true
+      - name: cover
+        label: Cover Image
+        type: image
+        required: true
+        options:
+          path: visuals
+      - name: cover_alt
+        label: Cover Alt Text
+        type: string
+        required: true
+      - name: spreads
+        label: Primary Spreads (Standard Layout)
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Image
+            type: image
+            required: true
+            options:
+              path: visuals
+          - name: alt
+            label: Alt Text
+            type: string
+            required: true
+          - name: caption
+            label: Caption (Optional)
+            type: string
+          - name: layout
+            label: Grid Width
+            type: select
+            default: half
+            options:
+              values:
+                - value: half
+                  label: Half Width (2-Column)
+                - value: full
+                  label: Full Width (Wide Span)
+      - name: archive_toggle_label
+        label: Collapsible Archive Label (Optional)
+        type: string
+      - name: archive_spreads
+        label: Collapsible Archive Spreads (Optional)
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Image
+            type: image
+            required: true
+            options:
+              path: visuals
+          - name: alt
+            label: Alt Text
+            type: string
+            required: true
+          - name: caption
+            label: Caption (Optional)
+            type: string
+      - name: spread_groups
+        label: Structured Spread Groups (e.g. La Ntcham, Alafia / 44DB, Didi B)
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: Group ID (lowercase_underscores)
+            type: string
+            required: true
+          - name: eyebrow
+            label: Eyebrow Label
+            type: string
+          - name: title
+            label: Group Title
+            type: string
+            required: true
+          - name: description
+            label: Group Description
+            type: text
+          - name: layout_mode
+            label: Layout Mode
+            type: select
+            default: grid
+            options:
+              values:
+                - value: grid
+                  label: Editorial Grid
+                - value: deck
+                  label: Full-Width Pitch Deck
+          - name: collapsible
+            label: Render Group as Collapsible Accordion
+            type: boolean
+            default: false
+          - name: toggle_label
+            label: Accordion Toggle Label (Optional)
+            type: string
+          - name: items
+            label: Group Plates / Slides
+            type: object
+            list: true
+            fields:
+              - name: src
+                label: Image
+                type: image
+                required: true
+                options:
+                  path: visuals
+              - name: alt
+                label: Alt Text
+                type: string
+                required: true
+              - name: caption
+                label: Caption (Optional)
+                type: string
+              - name: layout
+                label: Grid Width
+                type: select
+                default: half
+                options:
+                  values:
+                    - value: half
+                      label: Half Width (2-Column)
+                    - value: full
+                      label: Full Width (Wide Span)
+          - name: collapsible_label
+            label: Nested Rollout Accordion Label (Optional)
+            type: string
+          - name: collapsible_items
+            label: Nested Rollout Accordion Plates (Optional)
+            type: object
+            list: true
+            fields:
+              - name: src
+                label: Image
+                type: image
+                required: true
+                options:
+                  path: visuals
+              - name: alt
+                label: Alt Text
+                type: string
+                required: true
+              - name: caption
+                label: Caption (Optional)
+                type: string
+              - name: layout
+                label: Grid Width
+                type: select
+                default: half
+                options:
+                  values:
+                    - value: half
+                      label: Half Width (2-Column)
+                    - value: full
+                      label: Full Width (Wide Span)
+      - name: body
+        label: Additional Notes (MDX Body)
+        type: rich-text
+
+  - name: archive
+    label: Archive Wall
+    type: collection
+    path: src/content/archive
+    format: yaml-frontmatter
+    filename: '{primary}.mdx'
+    view:
+      fields: [title, category, year, order]
+      primary: title
+      sort: [order, year, title]
+      search: [title, category, note]
+    fields:
+      - name: title
+        label: Piece Title
+        type: string
+        required: true
+      - name: category
+        label: Category
+        type: select
+        required: true
+        options:
+          values:
+            - Flyer
+            - Cover Art
+            - Study
+      - name: year
+        label: Year
+        type: string
+        required: true
+      - name: order
+        label: Display Order
+        type: number
+        required: true
+      - name: note
+        label: Short Note / Caption
+        type: text
+        required: true
+      - name: image
+        label: Artwork Image
+        type: image
+        required: true
+        options:
+          path: archive
+      - name: alt
+        label: Alt Text
+        type: string
+        required: true

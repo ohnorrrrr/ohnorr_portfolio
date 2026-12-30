@@ -1,0 +1,167 @@
+---
+import OhnorrLogo from './ohnorr_logo.astro';
+import { SITE_CONFIG } from '../data/site_config';
+---
+
+<footer
+  id="contact_footer"
+  class="relative z-10 bg-[#530F06] text-[#FEFEFE] border-t border-[#D8CBB1]/15 mt-24 md:mt-32"
+>
+  <div class="mx-auto max-w-6xl px-6 sm:px-10 pt-20 pb-10 sm:pt-24 sm:pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-end pb-16 sm:pb-20">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="inline-flex items-center gap-4 text-[#D8CBB1]">
+          <OhnorrLogo class="h-5 w-auto text-[#FEFEFE]" />
+          <span class="font-mono text-xs uppercase tracking-[0.16em]">
+            {SITE_CONFIG.coordinates}
+          </span>
+        </div>
+
+        <h2 class="font-display text-4xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight font-medium text-[#FEFEFE]">
+          Let's build something <em class="italic font-normal text-[#D8CBB1]">intentional.</em>
+        </h2>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a
+            href={`mailto:${SITE_CONFIG.email}`}
+            data-magnetic="4"
+            class="tactile-transition inline-block font-mono text-base sm:text-xl text-[#FEFEFE] underline decoration-[#D8CBB1]/50 underline-offset-8 hover:decoration-[#FEFEFE]"
+          >
+            {SITE_CONFIG.email}
+          </a>
+          <button
+            type="button"
+            data-copy-email={SITE_CONFIG.email}
+            data-magnetic="4"
+            class="tactile-transition rounded-full border border-[#D8CBB1]/30 px-4 py-2 font-mono text-xs text-[#D8CBB1] hover:bg-[#FEFEFE] hover:text-[#530F06] cursor-pointer"
+          >
+            <span data-copy-label>Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 lg:justify-self-end flex flex-col sm:flex-row lg:flex-col gap-4 sm:gap-6 lg:gap-4">
+        <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D8CBB1]/75">
+          Connect & Explore
+        </span>
+        <div class="flex flex-wrap lg:flex-col gap-x-6 gap-y-2 text-sm sm:text-base">
+          <a
+            href={SITE_CONFIG.links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tactile-transition inline-flex items-center gap-2 text-[#FEFEFE] hover:text-[#D8CBB1]"
+          >
+            <span>LinkedIn</span>
+            <span class="font-mono text-xs text-[#D8CBB1]">↗</span>
+          </a>
+          <a
+            href={SITE_CONFIG.links.behance}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tactile-transition inline-flex items-center gap-2 text-[#FEFEFE] hover:text-[#D8CBB1]"
+          >
+            <span>Behance</span>
+            <span class="font-mono text-xs text-[#D8CBB1]">↗</span>
+          </a>
+          <a
+            href="/archive"
+            class="tactile-transition inline-flex items-center gap-2 text-[#FEFEFE] hover:text-[#D8CBB1]"
+          >
+            <span>Archive</span>
+            <span class="font-mono text-xs text-[#D8CBB1]">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Telemetry Bar -->
+    <div class="border-t border-[#D8CBB1]/20 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs">
+      <div class="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 text-[#D8CBB1]">
+        <span class="inline-flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#D8CBB1]" aria-hidden="true"></span>
+          <span id="lagos_clock_display">
+            LAGOS <span id="lagos_clock_hh">--</span><span class="clock-colon">:</span><span id="lagos_clock_mm">--</span> WAT
+          </span>
+        </span>
+        <span class="text-[#D8CBB1]/40" aria-hidden="true">|</span>
+        <span id="session_timer_display" class="text-[#D8CBB1]/90" title="Session elapsed time">
+          T+00:00
+        </span>
+        <span class="text-[#D8CBB1]/40" aria-hidden="true">|</span>
+        <button
+          type="button"
+          data-theme-toggle
+          aria-pressed="false"
+          title="Switch to Gargantua Mode"
+          class="tactile-transition inline-flex items-center gap-2 uppercase tracking-[0.12em] text-[#D8CBB1]/85 hover:text-[#FEFEFE] cursor-pointer"
+        >
+          <span>MODE:</span>
+          <span data-theme-chip-value class="text-[#FEFEFE]">PAPER</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto">
+        <span class="text-[#D8CBB1]/75">
+          © {new Date().getFullYear()} Onemena Ikoyo (Øhnorr)
+        </span>
+        <a
+          href={SITE_CONFIG.links.audio}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tactile-transition text-[11px] text-[#D8CBB1]/75 hover:text-[#FEFEFE] tracking-wide"
+        >
+          Audio / Ø ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  let footerTimerId: number | undefined;
+
+  function initFooterTelemetry() {
+    if (footerTimerId) {
+      window.clearInterval(footerTimerId);
+    }
+
+    const hhEl = document.getElementById('lagos_clock_hh');
+    const mmEl = document.getElementById('lagos_clock_mm');
+    const timerEl = document.getElementById('session_timer_display');
+    if (!hhEl || !mmEl || !timerEl) return;
+
+    const STORAGE_KEY = 'ohnorr_session_start_ms';
+    let startMs = Number(window.sessionStorage.getItem(STORAGE_KEY));
+    if (!startMs || Number.isNaN(startMs)) {
+      startMs = Date.now();
+      window.sessionStorage.setItem(STORAGE_KEY, String(startMs));
+    }
+
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Lagos',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+
+    const tick = () => {
+      const now = new Date();
+      const parts = formatter.format(now).split(':');
+      hhEl.textContent = parts[0] || '--';
+      mmEl.textContent = parts[1] || '--';
+
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+      const secs = String(elapsedSec % 60).padStart(2, '0');
+      timerEl.textContent = `T+${mins}:${secs}`;
+    };
+
+    tick();
+    footerTimerId = window.setInterval(tick, 1000);
+  }
+
+  document.addEventListener('astro:page-load', initFooterTelemetry);
+  document.addEventListener('astro:before-swap', () => {
+    if (footerTimerId) window.clearInterval(footerTimerId);
+  });
+</script>

@@ -1,0 +1,842 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../../layouts/site_layout.astro';
+import OptimizedPicture from '../../components/optimized_picture.astro';
+import WorkDeckCard from '../../components/work_deck_card.astro';
+import { getLightboxSrc } from '../../utils/lightbox_image';
+import { SITE_CONFIG } from '../../data/site_config';
+
+export async function getStaticPaths() {
+  const workEntries = await getCollection('work');
+  const ordered = [...workEntries].sort((a, b) => {
+    const aOrder = a.data.featured_order ?? (a.data.product_order ?? 50) + 10;
+    const bOrder = b.data.featured_order ?? (b.data.product_order ?? 50) + 10;
+    return aOrder - bOrder;
+  });
+
+  return ordered.map((entry, index) => {
+    const nextFirst = ordered[(index + 1) % ordered.length];
+    const nextSecond = ordered[(index + 2) % ordered.length];
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        nextProjects: [nextFirst, nextSecond],
+      },
+    };
+  });
+}
+
+const { entry, nextProjects } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const heroLightboxSrc = await getLightboxSrc(data.cover);
+
+const brandGroups = data.brand_section?.groups
+  ? await Promise.all(
+      data.brand_section.groups.map(async (group) => ({
+        ...group,
+        slides: await Promise.all(
+          group.slides.map(async (s) => ({
+            ...s,
+            lightboxSrc: await getLightboxSrc(s.src),
+          })),
+        ),
+      })),
+    )
+  : [];
+
+const brandSlides = data.brand_section?.slides
+  ? await Promise.all(
+      data.brand_section.slides.map(async (s) => ({
+        ...s,
+        lightboxSrc: await getLightboxSrc(s.src),
+      })),
+    )
+  : [];
+
+const uiSlides = data.ui_section
+  ? await Promise.all(
+      data.ui_section.slides.map(async (s) => ({
+        ...s,
+        lightboxSrc: await getLightboxSrc(s.src),
+      })),
+    )
+  : [];
+
+const standardSlides = await Promise.all(
+  data.slides.map(async (s) => ({
+    ...s,
+    lightboxSrc: await getLightboxSrc(s.src),
+  })),
+);
+
+const galleryGroups = data.gallery_groups
+  ? await Promise.all(
+      data.gallery_groups.map(async (group) => ({
+        ...group,
+        slides: await Promise.all(
+          group.slides.map(async (s) => ({
+            ...s,
+            lightboxSrc: await getLightboxSrc(s.src),
+          })),
+        ),
+      })),
+    )
+  : [];
+
+const hasGalleryGroups = galleryGroups.length > 0;
+const isFrameless = Boolean(data.frameless);
+
+const jumpSections = data.is_flagship_hybrid
+  ? [
+      { id: 'overview', label: 'Overview' },
+      { id: 'brand_identity', label: 'Brand Identity' },
+      { id: 'mobile_app_ui_ux', label: 'Mobile App UI/UX' },
+    ]
+  : [
+      { id: 'overview', label: 'Overview' },
+      { id: 'problem', label: 'Problem' },
+      { id: 'approach', label: 'Approach' },
+      { id: 'showcase', label: 'Showcase' },
+      { id: 'outcome', label: 'Outcome' },
+    ];
+
+function gridClassesForColumns(cols: 2 | 3 | 4) {
+  if (cols === 4) return 'grid-cols-2 md:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-6 md:gap-y-8';
+  if (cols === 3) return 'grid-cols-2 md:grid-cols-3 gap-x-6 md:gap-x-8 gap-y-8 md:gap-y-10';
+  return 'grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-x-8 lg:gap-x-10 gap-y-8 md:gap-y-10';
+}
+
+function sizesForColumns(cols: 2 | 3 | 4) {
+  if (cols === 4) return '(max-width: 768px) 50vw, 25vw';
+  if (cols === 3) return '(max-width: 768px) 50vw, 33vw';
+  return '(max-width: 768px) 100vw, 50vw';
+}
+---
+
+<SiteLayout
+  title={`${data.title} — ${SITE_CONFIG.short_name}`}
+  description={data.summary}
+>
+  <div class="mx-auto max-w-6xl px-6 sm:px-10 pt-8 sm:pt-12">
+    <!-- Top Breadcrumb & External CTAs -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-[var(--border-hairline)]">
+      <a
+        href="/#selected_work"
+        class="tactile-transition inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-muted)] hover:text-[var(--ink-accent-warm)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Selected Work</span>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-[var(--bg-pill-subtle)] border border-[var(--border-hairline)] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-primary)]">
+          {data.discipline_label}
+        </span>
+        {data.client_url && (
+          <a
+            href={data.client_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tactile-transition inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-4 py-2 font-mono text-xs text-[var(--ink-primary)] hover:border-[var(--border-accent-hover)] hover:text-[var(--ink-accent-warm)]"
+          >
+            <span>Website</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {data.instagram_url && (
+          <a
+            href={data.instagram_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tactile-transition inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-4 py-2 font-mono text-xs text-[var(--ink-primary)] hover:border-[var(--border-accent-hover)] hover:text-[var(--ink-accent-warm)]"
+          >
+            <span>Instagram</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {data.behance_url && (
+          <a
+            href={data.behance_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tactile-transition inline-flex items-center gap-2 rounded-full bg-[var(--accent-brand)] text-[var(--accent-brand-ink)] border border-[var(--accent-brand-border)] px-4 py-2 font-mono text-xs hover:bg-[var(--accent-brand-hover)]"
+          >
+            <span>View on Behance</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="pt-8 sm:pt-10 max-w-4xl">
+      <h1
+        transition:name={`work_title_${entry.id}`}
+        class="font-display text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.02] text-[var(--ink-primary)]"
+      >
+        {data.title}
+      </h1>
+      <p class="mt-4 text-lg sm:text-xl leading-relaxed text-[var(--ink-muted)]">
+        {data.summary}
+      </p>
+    </header>
+
+    <!-- 4-Column Metadata Bar -->
+    <dl class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-6 py-6 border-y border-[var(--border-hairline)]">
+      <div>
+        <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Role</dt>
+        <dd class="mt-2 text-sm sm:text-base font-medium text-[var(--ink-primary)]">{data.role}</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Timeline</dt>
+        <dd class="mt-2 text-sm sm:text-base font-medium text-[var(--ink-primary)]">{data.timeline}</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Scope</dt>
+        <dd class="mt-2 text-sm sm:text-base font-medium text-[var(--ink-primary)]">{data.scope}</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Tools</dt>
+        <dd class="mt-2 text-sm sm:text-base font-medium text-[var(--ink-primary)]">{data.tools}</dd>
+      </div>
+    </dl>
+
+    <!-- Centered Editorial Hero Cover Stage (Natural Aspect Ratio, Balanced Above-the-Fold Scale) -->
+    <div class="mt-8 md:mt-10 max-w-[880px] mx-auto">
+      <button
+        type="button"
+        data-lightbox-trigger
+        data-lightbox-group="work_hero"
+        data-lightbox-src={heroLightboxSrc}
+        data-lightbox-alt={data.cover_alt}
+        data-lightbox-caption={`${data.title} — Cover`}
+        class="block w-fit max-w-full mx-auto cursor-zoom-in"
+      >
+        <OptimizedPicture
+          src={data.cover}
+          alt={data.cover_alt}
+          loading="eager"
+          fetchpriority="high"
+          widths={[1200, 1920, 2560]}
+          sizes="(max-width: 768px) 100vw, 880px"
+          pictureClass="block w-fit max-w-full mx-auto"
+          class:list={[
+            'max-h-[440px] md:max-h-[512px] w-auto max-w-full h-auto mx-auto block object-contain',
+            isFrameless
+              ? 'rounded-none'
+              : 'rounded-xl shadow-[var(--shadow-hero-cover)] border border-[var(--border-hairline)]',
+          ]}
+        />
+      </button>
+    </div>
+
+    <!-- Scoped Case Study Body: Sticky Jump Pill Unsticks Cleanly After Outcome -->
+    <article>
+      <!-- Sticky Section Jump Nav / Flagship Hybrid Switcher -->
+      <nav
+        aria-label="Case study sections"
+        class="sticky top-20 sm:top-24 z-30 mt-10 flex justify-center"
+      >
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-[var(--bg-surface-elevated)] backdrop-blur-md border border-[var(--border-strong)] px-4 py-2 shadow-[var(--shadow-card)]">
+          {jumpSections.map((sec, idx) => (
+            <>
+              <a
+                href={`#${sec.id}`}
+                data-jump-link={sec.id}
+                class="tactile-transition whitespace-nowrap rounded-full px-4 py-2 font-mono text-[11px] sm:text-xs jump-link-inactive"
+              >
+                {sec.label}
+              </a>
+              {idx < jumpSections.length - 1 && (
+                <span class="text-[var(--ink-muted)] opacity-40 text-xs select-none" aria-hidden="true">·</span>
+              )}
+            </>
+          ))}
+        </div>
+      </nav>
+
+      <!-- Concise TL;DR -->
+      <section
+        data-reveal
+        class="mt-12 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 max-w-4xl"
+      >
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">( TL;DR )</p>
+        <p class="mt-4 font-sans text-lg sm:text-xl leading-[1.6] text-[var(--ink-primary)] max-w-[60ch]">
+          {data.tldr}
+        </p>
+      </section>
+
+      <!-- Narrative Sections (Oyin-calibrated 58ch editorial reading measure) -->
+      <div class="mt-16 space-y-12 max-w-4xl">
+        <section
+          id="overview"
+          data-observe-section="overview"
+          data-reveal
+          class="scroll-mt-40 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8"
+        >
+          <h2 class="md:col-span-4 font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)] pt-2">
+            ( 01 — Overview )
+          </h2>
+          <p class="md:col-span-8 text-base sm:text-[1.125rem] leading-[1.65] text-[var(--ink-primary)] max-w-[58ch]">
+            {data.overview}
+          </p>
+        </section>
+
+        <section
+          id="problem"
+          data-observe-section={data.is_flagship_hybrid ? undefined : 'problem'}
+          data-reveal
+          class="scroll-mt-40 pt-10 border-t border-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8"
+        >
+          <h2 class="md:col-span-4 font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)] pt-2">
+            ( 02 — Problem )
+          </h2>
+          <p class="md:col-span-8 text-base sm:text-[1.125rem] leading-[1.65] text-[var(--ink-primary)] max-w-[58ch]">
+            {data.problem}
+          </p>
+        </section>
+
+        <section
+          id="approach"
+          data-observe-section={data.is_flagship_hybrid ? undefined : 'approach'}
+          data-reveal
+          class="scroll-mt-40 pt-10 border-t border-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8"
+        >
+          <h2 class="md:col-span-4 font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)] pt-2">
+            ( 03 — Approach )
+          </h2>
+          <div class="md:col-span-8 space-y-6 max-w-[58ch]">
+            <p class="text-base sm:text-[1.125rem] leading-[1.65] text-[var(--ink-primary)]">{data.approach}</p>
+
+            {data.highlights && data.highlights.length > 0 && (
+              <ul class="space-y-4 pt-2">
+                {data.highlights.map((point) => (
+                  <li class="flex items-start gap-4 text-sm sm:text-base leading-relaxed text-[var(--ink-primary)]">
+                    <span class="mt-2 h-2 w-2 rounded-full bg-[var(--accent-dot)] shrink-0" aria-hidden="true"></span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      </div>
+
+      <!-- Optional Visual System Tokens (Color Palette & Typography) -->
+      {(data.color_palette?.length || data.typography_notes?.length) && (
+        <section
+          data-reveal
+          class="mt-16 pt-12 border-t border-[var(--border-hairline)] grid grid-cols-1 lg:grid-cols-2 gap-8"
+        >
+          {data.color_palette && data.color_palette.length > 0 && (
+            <div class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] p-6 sm:p-8 shadow-[var(--shadow-card)]">
+              <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                Color System
+              </p>
+              <div class="mt-6 grid grid-cols-2 gap-4">
+                {data.color_palette.map((swatch) => (
+                  <div class="flex items-center gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+                    <span
+                      class="h-10 w-10 rounded-lg border border-[var(--border-hairline)] shrink-0"
+                      style={`background-color: ${swatch.hex};`}
+                      aria-hidden="true"
+                    ></span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-medium text-[var(--ink-primary)] truncate">{swatch.name}</p>
+                      <p class="font-mono text-[11px] text-[var(--ink-muted)]">
+                        {swatch.hex}
+                        {swatch.role ? ` · ${swatch.role}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {data.typography_notes && data.typography_notes.length > 0 && (
+            <div class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] p-6 sm:p-8 shadow-[var(--shadow-card)]">
+              <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                Typography Pairing
+              </p>
+              <div class="mt-6 space-y-4">
+                {data.typography_notes.map((typeNote) => (
+                  <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <p class="font-display text-2xl font-medium text-[var(--ink-primary)]">
+                        {typeNote.family}
+                      </p>
+                      <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-accent-warm)]">
+                        {typeNote.role}
+                      </span>
+                    </div>
+                    <p class="mt-2 text-sm text-[var(--ink-muted)]">{typeNote.note}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      <!-- Showcase Variants -->
+      {data.is_flagship_hybrid && data.brand_section && data.ui_section ? (
+        <div class="mt-16 md:mt-24 space-y-16 md:space-y-24">
+          <!-- Part I: Brand Identity -->
+          <section
+            id="brand_identity"
+            data-observe-section="brand_identity"
+            class="scroll-mt-40 pt-12 border-t border-[var(--border-hairline)] space-y-12 md:space-y-16"
+          >
+            <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
+              <div class="max-w-2xl">
+                <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                  Part I // Brand Identity
+                </p>
+                <h2 class="mt-2 font-display text-3xl sm:text-5xl font-medium text-[var(--ink-primary)]">
+                  Identity System & Visual Language
+                </h2>
+                <p class="mt-4 text-sm sm:text-base text-[var(--ink-muted)]">
+                  {data.brand_section.summary}
+                </p>
+              </div>
+            </div>
+
+            {brandGroups.length > 0 ? (
+              <div class="space-y-16 md:space-y-20">
+                {brandGroups.map((group, groupIdx) => (
+                  <div
+                    id={group.id}
+                    class:list={[groupIdx > 0 ? 'pt-12 border-t border-[var(--border-hairline)]' : '']}
+                  >
+                    <div data-reveal class="flex flex-wrap items-end justify-between gap-4 mb-8">
+                      <div class="max-w-2xl">
+                        {group.eyebrow && (
+                          <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                            {group.eyebrow}
+                          </p>
+                        )}
+                        <h3 class="mt-2 font-display text-2xl sm:text-4xl font-medium text-[var(--ink-primary)]">
+                          {group.title}
+                        </h3>
+                        {group.description && (
+                          <p class="mt-2 text-sm sm:text-base text-[var(--ink-muted)]">
+                            {group.description}
+                          </p>
+                        )}
+                      </div>
+                      <span class="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                        {String(group.slides.length).padStart(2, '0')} Plates
+                      </span>
+                    </div>
+
+                    <div class:list={['grid items-start', gridClassesForColumns(group.columns)]}>
+                      {group.slides.map((slide) => (
+                        <figure
+                          class="m-0 w-full mx-auto"
+                          style={
+                            group.max_tile_width
+                              ? `max-width: ${Math.min(group.max_tile_width, slide.src.width)}px`
+                              : undefined
+                          }
+                        >
+                          <button
+                            type="button"
+                            data-lightbox-trigger
+                            data-lightbox-group="work_brand"
+                            data-lightbox-src={slide.lightboxSrc}
+                            data-lightbox-alt={slide.alt}
+                            data-lightbox-caption={slide.caption || slide.alt}
+                            class:list={[
+                              'group relative block w-full overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile cursor-zoom-in',
+                              group.columns === 4 ? 'rounded-xl' : 'rounded-2xl',
+                            ]}
+                          >
+                            <OptimizedPicture
+                              src={slide.src}
+                              alt={slide.alt}
+                              loading="lazy"
+                              widths={group.columns === 2 ? [1200, 1920] : [1200]}
+                              sizes={sizesForColumns(group.columns)}
+                              class="w-full h-auto block"
+                              pictureClass="block w-full"
+                            />
+                          </button>
+                          {slide.caption && (
+                            <figcaption class="mt-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                              {slide.caption}
+                            </figcaption>
+                          )}
+                        </figure>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-10">
+                {brandSlides.map((slide) => (
+                  <figure class="m-0">
+                    <button
+                      type="button"
+                      data-lightbox-trigger
+                      data-lightbox-group="work_brand"
+                      data-lightbox-src={slide.lightboxSrc}
+                      data-lightbox-alt={slide.alt}
+                      data-lightbox-caption={slide.caption || slide.alt}
+                      class="group relative block w-full overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile cursor-zoom-in"
+                    >
+                      <OptimizedPicture
+                        src={slide.src}
+                        alt={slide.alt}
+                        loading="lazy"
+                        widths={[1200, 1920, 2560]}
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        class="w-full h-auto block"
+                        pictureClass="block w-full"
+                      />
+                    </button>
+                  </figure>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <!-- Part II: Seamless Centered Behance UI/UX Deck (Capped at Native Pixels) -->
+          <section
+            id="mobile_app_ui_ux"
+            data-observe-section="mobile_app_ui_ux"
+            class="scroll-mt-40 pt-12 border-t border-[var(--border-hairline)]"
+          >
+            <div data-reveal class="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div class="max-w-2xl">
+                <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                  Part II // Mobile App UI/UX
+                </p>
+                <h2 class="mt-2 font-display text-3xl sm:text-5xl font-medium text-[var(--ink-primary)]">
+                  End-to-End Product Presentation
+                </h2>
+                <p class="mt-4 text-sm sm:text-base text-[var(--ink-muted)]">
+                  {data.ui_section.summary}
+                </p>
+              </div>
+              <span class="font-mono text-xs text-[var(--ink-muted)]">
+                {String(uiSlides.length).padStart(2, '0')} Behance Slides · Click any slide to inspect
+              </span>
+            </div>
+
+            <div class="max-w-[1200px] mx-auto overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#120D0C] shadow-[var(--shadow-card)]">
+              {uiSlides.map((slide) => (
+                <figure
+                  class="m-0 w-full mx-auto"
+                  style={`max-width: ${slide.src.width}px`}
+                >
+                  <button
+                    type="button"
+                    data-lightbox-trigger
+                    data-lightbox-group="work_ui"
+                    data-lightbox-src={slide.lightboxSrc}
+                    data-lightbox-alt={slide.alt}
+                    data-lightbox-caption={slide.caption || slide.alt}
+                    class="block w-full cursor-zoom-in text-left"
+                  >
+                    <OptimizedPicture
+                      src={slide.src}
+                      alt={slide.alt}
+                      loading="lazy"
+                      widths={[1200, 1920, 2560]}
+                      sizes="(max-width: 768px) 100vw, 1200px"
+                      class="w-full h-auto block"
+                      pictureClass="block w-full"
+                    />
+                  </button>
+                </figure>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : hasGalleryGroups ? (
+        /* Multi-Group Brand & Editorial Showcase (Saharan Style, Scaleon) */
+        <section
+          id="showcase"
+          data-observe-section="showcase"
+          class="scroll-mt-40 mt-16 md:mt-24 pt-12 border-t border-[var(--border-hairline)] space-y-16 md:space-y-24"
+        >
+          {galleryGroups.map((group, groupIdx) => {
+            const isFourCol = group.columns === 4;
+            return (
+              <div
+                id={group.id}
+                class:list={[groupIdx > 0 ? 'pt-12 border-t border-[var(--border-hairline)]' : '']}
+              >
+                <div data-reveal class="flex flex-wrap items-end justify-between gap-4 mb-8">
+                  <div class="max-w-3xl">
+                    {group.eyebrow && (
+                      <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                        {group.eyebrow}
+                      </p>
+                    )}
+                    <h2 class="mt-2 font-display text-3xl sm:text-4xl font-medium text-[var(--ink-primary)]">
+                      {group.title}
+                    </h2>
+                    {group.description && (
+                      <p class="mt-2 text-sm sm:text-base text-[var(--ink-muted)]">
+                        {group.description}
+                      </p>
+                    )}
+                  </div>
+                  <span class="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                    {String(group.slides.length).padStart(2, '0')} Plates · Click to inspect
+                  </span>
+                </div>
+
+                <div class:list={['grid items-start', gridClassesForColumns(group.columns)]}>
+                  {group.slides.map((slide) => (
+                    <figure
+                      class="m-0 w-full mx-auto"
+                      style={
+                        group.max_tile_width
+                          ? `max-width: ${Math.min(group.max_tile_width, slide.src.width)}px`
+                          : undefined
+                      }
+                    >
+                      <button
+                        type="button"
+                        data-lightbox-trigger
+                        data-lightbox-group="work_showcase"
+                        data-lightbox-src={slide.lightboxSrc}
+                        data-lightbox-alt={slide.alt}
+                        data-lightbox-caption={slide.caption || slide.alt}
+                        class:list={[
+                          'group relative block w-full cursor-zoom-in',
+                          isFrameless
+                            ? 'rounded-none border-0 bg-transparent shadow-none overflow-visible'
+                            : isFourCol
+                              ? 'overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile'
+                              : 'overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile',
+                        ]}
+                      >
+                        <OptimizedPicture
+                          src={slide.src}
+                          alt={slide.alt}
+                          loading="lazy"
+                          widths={isFourCol ? [1200] : [1200, 1920, 2560]}
+                          sizes={sizesForColumns(group.columns)}
+                          class="w-full h-auto block"
+                          pictureClass="block w-full"
+                        />
+                      </button>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      ) : (
+        /* Standard Showcase: Seamless Centered Deck or 2-Column Editorial Brand Gallery */
+        <section
+          id="showcase"
+          data-observe-section="showcase"
+          class="scroll-mt-40 mt-16 md:mt-24 pt-12 border-t border-[var(--border-hairline)]"
+        >
+          <div data-reveal class="flex flex-wrap items-baseline justify-between gap-4 mb-8">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                ( 04 — Showcase )
+              </p>
+              <h2 class="mt-2 font-display text-3xl sm:text-4xl font-medium text-[var(--ink-primary)]">
+                {data.showcase_layout === 'deck' ? 'Presentation Deck' : 'Visual System & Gallery'}
+              </h2>
+            </div>
+            <span class="font-mono text-xs text-[var(--ink-muted)]">
+              {String(standardSlides.length).padStart(2, '0')} {data.showcase_layout === 'deck' ? 'Slides' : 'Plates'} · Click any frame to inspect
+            </span>
+          </div>
+
+          {data.showcase_layout === 'deck' ? (
+            <div class="max-w-[1200px] mx-auto overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#120D0C] shadow-[var(--shadow-card)]">
+              {standardSlides.map((slide, idx) => (
+                <figure
+                  class="m-0 w-full mx-auto border-b last:border-b-0 border-[#D8CBB1]/10"
+                  style={`max-width: ${slide.src.width}px`}
+                >
+                  <button
+                    type="button"
+                    data-lightbox-trigger
+                    data-lightbox-group="work_showcase"
+                    data-lightbox-src={slide.lightboxSrc}
+                    data-lightbox-alt={slide.alt}
+                    data-lightbox-caption={slide.caption || slide.alt}
+                    class="block w-full cursor-zoom-in text-left"
+                  >
+                    <OptimizedPicture
+                      src={slide.src}
+                      alt={slide.alt}
+                      loading="lazy"
+                      widths={[1200, 1920, 2560]}
+                      sizes="(max-width: 768px) 100vw, 1200px"
+                      class="w-full h-auto block"
+                      pictureClass="block w-full"
+                    />
+                  </button>
+                  {slide.caption && slide.caption.includes('—') && (
+                    <figcaption class="bg-[#120D0C] px-6 py-4 font-mono text-[11px] text-[#D8CBB1]/80 flex items-center justify-between gap-4">
+                      <span>{slide.caption}</span>
+                      <span class="text-[#D8CBB1]/50 shrink-0">
+                        {String(idx + 1).padStart(2, '0')} / {String(standardSlides.length).padStart(2, '0')}
+                      </span>
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-10 items-start">
+              {standardSlides.map((slide) => (
+                <figure class="m-0">
+                  <button
+                    type="button"
+                    data-lightbox-trigger
+                    data-lightbox-group="work_showcase"
+                    data-lightbox-src={slide.lightboxSrc}
+                    data-lightbox-alt={slide.alt}
+                    data-lightbox-caption={slide.caption || slide.alt}
+                    class:list={[
+                      'group relative block w-full cursor-zoom-in',
+                      isFrameless
+                        ? 'rounded-none border-0 bg-transparent shadow-none overflow-visible'
+                        : 'overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile',
+                    ]}
+                  >
+                    <OptimizedPicture
+                      src={slide.src}
+                      alt={slide.alt}
+                      loading="lazy"
+                      widths={[1200, 1920, 2560]}
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      class="w-full h-auto block"
+                      pictureClass="block w-full"
+                    />
+                  </button>
+                </figure>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      <!-- Outcome & Additional Editorial Body -->
+      <section
+        id="outcome"
+        data-observe-section={data.is_flagship_hybrid ? undefined : 'outcome'}
+        data-reveal
+        class="scroll-mt-40 mt-16 md:mt-24 pt-12 border-t border-[var(--border-hairline)] max-w-4xl grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8"
+      >
+        <h2 class="md:col-span-4 font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)] pt-2">
+          {data.is_flagship_hybrid ? '( Outcome )' : '( 05 — Outcome )'}
+        </h2>
+        <div class="md:col-span-8 space-y-6 text-base sm:text-[1.125rem] leading-[1.65] text-[var(--ink-primary)] max-w-[58ch]">
+          <p>{data.outcome}</p>
+          <div class="space-y-4 text-sm sm:text-base text-[var(--ink-muted)]">
+            <Content />
+          </div>
+          {data.behance_url && (
+            <div class="pt-4">
+              <a
+                href={data.behance_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="tactile-transition group inline-flex items-center justify-between gap-6 w-full sm:w-auto pb-2 border-b border-[var(--border-strong)] hover:border-[var(--border-accent-hover)] font-mono text-xs uppercase tracking-[0.14em] text-[var(--ink-primary)] hover:text-[var(--ink-accent-warm)]"
+              >
+                <span>View Full Presentation on Behance</span>
+                <span
+                  class="transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:-translate-y-1"
+                  aria-hidden="true"
+                >
+                  ↗
+                </span>
+              </a>
+            </div>
+          )}
+        </div>
+      </section>
+    </article>
+
+    <!-- 2-Card Next Project Strip (Outside </article> so Sticky Jump Pill Never Overlaps) -->
+    <section
+      id="next_projects"
+      aria-labelledby="next_projects_heading"
+      class="mt-16 md:mt-24 pt-12 md:pt-16 border-t border-[var(--border-hairline)] -mx-6 sm:-mx-10 px-6 sm:px-10 overflow-x-clip"
+    >
+      <div data-reveal class="flex items-baseline justify-between mb-8">
+        <h2
+          id="next_projects_heading"
+          class="font-display text-3xl sm:text-4xl font-medium text-[var(--ink-primary)]"
+        >
+          Next Projects
+        </h2>
+        <a
+          href="/#selected_work"
+          class="tactile-transition font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-accent)] hover:text-[var(--ink-accent-hover)]"
+        >
+          All Case Studies →
+        </a>
+      </div>
+
+      <div
+        data-reveal-stagger="50"
+        class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-x-8 lg:gap-x-10 gap-y-12 md:gap-y-16"
+      >
+        {nextProjects.map((next) => (
+          <WorkDeckCard entry={next} reveal={true} />
+        ))}
+      </div>
+    </section>
+  </div>
+</SiteLayout>
+
+<script>
+  let sectionObserver: IntersectionObserver | null = null;
+
+  function initJumpNavHighlight() {
+    if (sectionObserver) sectionObserver.disconnect();
+
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-jump-link]'));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-observe-section]'));
+    if (!links.length || !sections.length) return;
+
+    const setActive = (id: string) => {
+      links.forEach((link) => {
+        const active = link.dataset.jumpLink === id;
+        link.classList.toggle('jump-link-active', active);
+        link.classList.toggle('jump-link-inactive', !active);
+      });
+    };
+
+    setActive(sections[0].dataset.observeSection || 'overview');
+
+    sectionObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target instanceof HTMLElement) {
+          const id = visible[0].target.dataset.observeSection;
+          if (id) setActive(id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.25] },
+    );
+
+    sections.forEach((sec) => sectionObserver?.observe(sec));
+  }
+
+  document.addEventListener('astro:page-load', initJumpNavHighlight);
+  document.addEventListener('astro:before-swap', () => {
+    if (sectionObserver) sectionObserver.disconnect();
+  });
+</script>

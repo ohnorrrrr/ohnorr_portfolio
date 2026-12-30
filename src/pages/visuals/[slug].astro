@@ -1,0 +1,618 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../../layouts/site_layout.astro';
+import OptimizedPicture from '../../components/optimized_picture.astro';
+import VisualDeckCard from '../../components/visual_deck_card.astro';
+import { getLightboxSrc } from '../../utils/lightbox_image';
+import { SITE_CONFIG } from '../../data/site_config';
+
+export async function getStaticPaths() {
+  const visualEntries = await getCollection('visuals');
+  const ordered = [...visualEntries].sort((a, b) => {
+    if (a.data.section !== b.data.section) {
+      return a.data.section === 'client_commercial' ? -1 : 1;
+    }
+    return a.data.order - b.data.order;
+  });
+
+  return ordered.map((entry, index) => {
+    const moreVisuals = [
+      ordered[(index + 1) % ordered.length],
+      ordered[(index + 2) % ordered.length],
+      ordered[(index + 3) % ordered.length],
+    ];
+    return {
+      params: { slug: entry.id },
+      props: { entry, moreVisuals },
+    };
+  });
+}
+
+const { entry, moreVisuals } = Astro.props;
+const { data } = entry;
+const sectionLabel =
+  data.section === 'client_commercial'
+    ? 'Client & Commercial Work'
+    : 'Editorial & Concept Series';
+
+const heroLightboxSrc = await getLightboxSrc(data.cover);
+
+const resolvedGroups = data.spread_groups
+  ? await Promise.all(
+      data.spread_groups.map(async (group) => ({
+        ...group,
+        items: await Promise.all(
+          group.items.map(async (item) => ({
+            ...item,
+            lightboxSrc: await getLightboxSrc(item.src),
+          })),
+        ),
+        collapsible_items: group.collapsible_items
+          ? await Promise.all(
+              group.collapsible_items.map(async (plate) => ({
+                ...plate,
+                lightboxSrc: await getLightboxSrc(plate.src),
+              })),
+            )
+          : undefined,
+      })),
+    )
+  : [];
+
+const resolvedSpreads = await Promise.all(
+  data.spreads.map(async (spread) => ({
+    ...spread,
+    lightboxSrc: await getLightboxSrc(spread.src),
+  })),
+);
+
+const resolvedArchiveSpreads = data.archive_spreads
+  ? await Promise.all(
+      data.archive_spreads.map(async (plate) => ({
+        ...plate,
+        lightboxSrc: await getLightboxSrc(plate.src),
+      })),
+    )
+  : [];
+
+const hasGroups = resolvedGroups.length > 0;
+const hasArchiveToggle = !hasGroups && resolvedArchiveSpreads.length > 0;
+
+// On single-deck pages (like Didi B) or standard flat spreads, avoid duplicating data.cover right below the Hero Stage.
+const isSingleDeck =
+  resolvedGroups.length === 1 && resolvedGroups[0].layout_mode === 'deck';
+const showDedicatedHeroStage = !hasGroups || isSingleDeck || entry.id === 'alafia_collective_rollouts';
+
+const displayGroups = resolvedGroups.map((group, idx) => {
+  if (isSingleDeck && idx === 0 && group.items[0]?.src.src === data.cover.src) {
+    return {
+      ...group,
+      items: group.items.slice(1),
+      offset: 1,
+      totalInDeck: group.items.length,
+    };
+  }
+  return { ...group, offset: 0, totalInDeck: group.items.length };
+});
+
+const displaySpreads =
+  !hasGroups && resolvedSpreads[0]?.src.src === data.cover.src
+    ? resolvedSpreads.slice(1)
+    : resolvedSpreads;
+---
+
+<SiteLayout
+  title={`${data.title} — ${SITE_CONFIG.short_name}`}
+  description={data.summary}
+>
+  <article class="mx-auto max-w-6xl px-6 sm:px-10 pt-8 sm:pt-12">
+    <!-- Top Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-[var(--border-hairline)]">
+      <a
+        href="/#featured_visuals"
+        class="tactile-transition inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-muted)] hover:text-[var(--ink-accent-warm)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Featured Visuals</span>
+      </a>
+      <div class="flex flex-wrap items-center gap-2">
+        {data.project_tag && (
+          <span class="rounded-full bg-[var(--accent-brand)] text-[var(--accent-brand-ink)] border border-[var(--accent-brand-border)] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.1em]">
+            {data.project_tag}
+          </span>
+        )}
+        <span class="rounded-full bg-[var(--bg-pill-subtle)] border border-[var(--border-hairline)] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-primary)]">
+          {sectionLabel}
+        </span>
+      </div>
+    </div>
+
+    <!-- Header (Direct Visual Confidence — Tight Cadence Toward Artwork) -->
+    <header class="pt-6 sm:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+      <div class="lg:col-span-8">
+        <h1
+          transition:name={`visual_title_${entry.id}`}
+          class="font-display text-4xl sm:text-6xl font-medium tracking-[-0.02em] leading-[1.04] text-[var(--ink-primary)]"
+        >
+          {data.title}
+        </h1>
+        <p class="mt-4 text-base sm:text-lg leading-[1.6] text-[var(--ink-muted)] max-w-[58ch]">
+          {data.summary}
+        </p>
+        {data.deliverables_detail && (
+          <p class="mt-4 text-sm leading-relaxed text-[var(--ink-primary)] max-w-[60ch]">
+            <span class="font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-accent-warm)] mr-2">
+              Deliverables:
+            </span>
+            {data.deliverables_detail}
+          </p>
+        )}
+      </div>
+
+      <dl class="lg:col-span-4 grid grid-cols-2 gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[var(--border-hairline)] lg:pl-6">
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Focus</dt>
+          <dd class="mt-2 text-sm font-medium text-[var(--ink-primary)]">{data.deliverable}</dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Year</dt>
+          <dd class="mt-2 font-mono text-sm text-[var(--ink-primary)]">{data.year}</dd>
+        </div>
+        <div class="col-span-2">
+          <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">Client / Series</dt>
+          <dd class="mt-2 text-sm font-medium text-[var(--ink-primary)]">{data.client}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- Centered Editorial Hero Cover Stage (Natural Aspect Ratio, Balanced Above-the-Fold Scale) -->
+    {showDedicatedHeroStage && (
+      <div class="mt-8 md:mt-10 max-w-[880px] mx-auto">
+        <button
+          type="button"
+          data-lightbox-trigger
+          data-lightbox-group="visual_spread"
+          data-lightbox-src={heroLightboxSrc}
+          data-lightbox-alt={data.cover_alt}
+          data-lightbox-caption={isSingleDeck ? 'Slide 01 — Cover' : `${data.title} — Key Visual`}
+          style={`view-transition-name: visual_cover_${entry.id};`}
+          class="group relative block w-fit max-w-full mx-auto cursor-zoom-in"
+        >
+          <OptimizedPicture
+            src={data.cover}
+            alt={data.cover_alt}
+            loading="eager"
+            fetchpriority="high"
+            widths={[1200, 1920, 2560]}
+            sizes="(max-width: 768px) 100vw, 880px"
+            pictureClass="block w-fit max-w-full mx-auto"
+            class="max-h-[440px] md:max-h-[512px] w-auto max-w-full h-auto mx-auto block object-contain rounded-xl shadow-[var(--shadow-hero-cover)] border border-[var(--border-hairline)]"
+          />
+          <span class="pointer-events-none absolute bottom-4 right-4 rounded-full bg-[#120D0C]/85 text-[#FEFEFE] border border-[#D8CBB1]/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] opacity-0 group-hover:opacity-100 tactile-transition">
+            Expand ↗
+          </span>
+        </button>
+      </div>
+    )}
+
+    <!-- Structured Spread Groups -->
+    {hasGroups ? (
+      <div class="mt-10 md:mt-12 space-y-16 md:space-y-24">
+        {displayGroups.map((group, groupIdx) => {
+          const isHeroPair = !showDedicatedHeroStage && groupIdx === 0 && group.layout_mode === 'grid';
+          return (
+            <section
+              id={group.id}
+              class:list={[
+                groupIdx > 0 || showDedicatedHeroStage
+                  ? 'pt-12 border-t border-[var(--border-hairline)]'
+                  : '',
+              ]}
+            >
+              {group.collapsible ? (
+                <details class="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] open:bg-[var(--bg-surface-solid)] tactile-transition">
+                  <summary class="list-none cursor-pointer px-6 py-6 flex items-center justify-between gap-4 select-none">
+                    <div>
+                      {group.eyebrow && (
+                        <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                          {group.eyebrow}
+                        </p>
+                      )}
+                      <div class="mt-2 flex items-center gap-4">
+                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-brand)] text-[var(--accent-brand-ink)] border border-[var(--accent-brand-border)] font-mono text-xs transition-transform duration-240 group-open:rotate-45 shrink-0">
+                          +
+                        </span>
+                        <span class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink-primary)]">
+                          {group.toggle_label || group.title}
+                        </span>
+                      </div>
+                    </div>
+                    <span class="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                      {String(group.items.length).padStart(2, '0')} Plates
+                    </span>
+                  </summary>
+
+                  <div class="px-6 pb-8 pt-6 border-t border-[var(--border-hairline)]">
+                    {group.description && (
+                      <p class="mb-6 text-sm sm:text-base text-[var(--ink-muted)] max-w-3xl">
+                        {group.description}
+                      </p>
+                    )}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-x-8 lg:gap-x-10 gap-y-8 md:gap-y-10 items-start">
+                      {group.items.map((item) => {
+                        const isWide = item.layout === 'full' || item.src.width / item.src.height > 1.45;
+                        return (
+                          <figure class:list={['m-0', isWide ? 'md:col-span-2' : '']}>
+                            <button
+                              type="button"
+                              data-lightbox-trigger
+                              data-lightbox-group="visual_spread"
+                              data-lightbox-src={item.lightboxSrc}
+                              data-lightbox-alt={item.alt}
+                              data-lightbox-caption={item.caption || item.alt}
+                              class="group/card relative block w-full overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile cursor-zoom-in"
+                            >
+                              <OptimizedPicture
+                                src={item.src}
+                                alt={item.alt}
+                                loading="lazy"
+                                widths={[1200, 1920, 2560]}
+                                sizes={isWide ? '(max-width: 768px) 100vw, 1440px' : '(max-width: 768px) 100vw, 50vw'}
+                                class="w-full h-auto block"
+                                pictureClass="block w-full"
+                              />
+                              <span class="pointer-events-none absolute bottom-4 right-4 rounded-full bg-[#120D0C]/85 text-[#FEFEFE] border border-[#D8CBB1]/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] opacity-0 group-hover/card:opacity-100 tactile-transition">
+                                Expand ↗
+                              </span>
+                            </button>
+                            {item.caption && (
+                              <figcaption class="mt-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                                {item.caption}
+                              </figcaption>
+                            )}
+                          </figure>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </details>
+              ) : (
+                <>
+                  <div data-reveal class="flex flex-wrap items-end justify-between gap-4 mb-8">
+                    <div class="max-w-3xl">
+                      {group.eyebrow && (
+                        <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+                          {group.eyebrow}
+                        </p>
+                      )}
+                      <h2 class="mt-2 font-display text-3xl sm:text-4xl font-medium text-[var(--ink-primary)]">
+                        {group.title}
+                      </h2>
+                      {group.description && (
+                        <p class="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+                          {group.description}
+                        </p>
+                      )}
+                    </div>
+                    <span class="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                      {String(group.totalInDeck).padStart(2, '0')} {group.layout_mode === 'deck' ? 'Slides' : 'Plates'} · Click to inspect
+                    </span>
+                  </div>
+
+                  {group.layout_mode === 'deck' ? (
+                    <div class="max-w-[1200px] mx-auto space-y-8 md:space-y-10">
+                      {group.items.map((slide, itemIdx) => (
+                        <figure
+                          class="m-0 w-full mx-auto overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#120D0C] shadow-[var(--shadow-card)]"
+                          style={`max-width: ${slide.src.width}px`}
+                        >
+                          <button
+                            type="button"
+                            data-lightbox-trigger
+                            data-lightbox-group="visual_spread"
+                            data-lightbox-src={slide.lightboxSrc}
+                            data-lightbox-alt={slide.alt}
+                            data-lightbox-caption={slide.caption || slide.alt}
+                            class="group/card relative block w-full cursor-zoom-in text-left"
+                          >
+                            <OptimizedPicture
+                              src={slide.src}
+                              alt={slide.alt}
+                              loading="lazy"
+                              widths={[1200, 1920, 2560]}
+                              sizes="(max-width: 768px) 100vw, 1200px"
+                              class="w-full h-auto block"
+                              pictureClass="block w-full"
+                            />
+                            <span class="pointer-events-none absolute bottom-4 right-4 rounded-full bg-[#120D0C]/85 text-[#FEFEFE] border border-[#D8CBB1]/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] opacity-0 group-hover/card:opacity-100 tactile-transition">
+                              Expand ↗
+                            </span>
+                          </button>
+                          {slide.caption && (
+                            <figcaption class="bg-[#120D0C] px-6 py-4 font-mono text-xs text-[#D8CBB1] flex items-center justify-between gap-4 border-t border-[#D8CBB1]/15">
+                              <span>{slide.caption}</span>
+                              <span class="text-[#D8CBB1]/55 shrink-0">
+                                {String(itemIdx + 1 + group.offset).padStart(2, '0')} / {String(group.totalInDeck).padStart(2, '0')}
+                              </span>
+                            </figcaption>
+                          )}
+                        </figure>
+                      ))}
+                    </div>
+                  ) : isHeroPair ? (
+                    /* Balanced Hero Pair Stage (e.g. La Ntcham Poster + All-Access Pass capped at 440/512px) */
+                    <div class="max-w-[880px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-x-8 gap-y-8 md:gap-y-10 items-start">
+                      {group.items.map((item, itemIdx) => (
+                        <figure class="m-0 flex flex-col items-center">
+                          <button
+                            type="button"
+                            data-lightbox-trigger
+                            data-lightbox-group="visual_spread"
+                            data-lightbox-src={item.lightboxSrc}
+                            data-lightbox-alt={item.alt}
+                            data-lightbox-caption={item.caption || item.alt}
+                            class="group/card relative block w-fit max-w-full mx-auto cursor-zoom-in"
+                          >
+                            <OptimizedPicture
+                              src={item.src}
+                              alt={item.alt}
+                              loading={itemIdx === 0 ? 'eager' : 'lazy'}
+                              fetchpriority={itemIdx === 0 ? 'high' : 'auto'}
+                              widths={[1200, 1920]}
+                              sizes="(max-width: 768px) 100vw, 440px"
+                              pictureClass="block w-fit max-w-full mx-auto"
+                              class="max-h-[440px] md:max-h-[512px] w-auto max-w-full h-auto mx-auto block object-contain rounded-xl shadow-[var(--shadow-hero-cover)] border border-[var(--border-hairline)]"
+                            />
+                            <span class="pointer-events-none absolute bottom-4 right-4 rounded-full bg-[#120D0C]/85 text-[#FEFEFE] border border-[#D8CBB1]/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] opacity-0 group-hover/card:opacity-100 tactile-transition">
+                              Expand ↗
+                            </span>
+                          </button>
+                          {item.caption && (
+                            <figcaption class="mt-2 font-mono text-[11px] text-[var(--ink-muted)] text-center">
+                              {item.caption}
+                            </figcaption>
+                          )}
+                        </figure>
+                      ))}
+                    </div>
+                  ) : (
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-x-8 lg:gap-x-10 gap-y-8 md:gap-y-10 items-start">
+                      {group.items.map((item) => {
+                        const isWide = item.layout === 'full' || item.src.width / item.src.height > 1.45;
+                        return (
+                          <figure class:list={['m-0', isWide ? 'md:col-span-2' : '']}>
+                            <button
+                              type="button"
+                              data-lightbox-trigger
+                              data-lightbox-group="visual_spread"
+                              data-lightbox-src={item.lightboxSrc}
+                              data-lightbox-alt={item.alt}
+                              data-lightbox-caption={item.caption || item.alt}
+                              class="group/card relative block w-full overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile cursor-zoom-in"
+                            >
+                              <OptimizedPicture
+                                src={item.src}
+                                alt={item.alt}
+                                loading="lazy"
+                                widths={[1200, 1920, 2560]}
+                                sizes={isWide ? '(max-width: 768px) 100vw, 1440px' : '(max-width: 768px) 100vw, 50vw'}
+                                class="w-full h-auto block"
+                                pictureClass="block w-full"
+                              />
+                              <span class="pointer-events-none absolute bottom-4 right-4 rounded-full bg-[#120D0C]/85 text-[#FEFEFE] border border-[#D8CBB1]/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] opacity-0 group-hover/card:opacity-100 tactile-transition">
+                                Expand ↗
+                              </span>
+                            </button>
+                            {item.caption && (
+                              <figcaption class="mt-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                                {item.caption}
+                              </figcaption>
+                            )}
+                          </figure>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {group.collapsible_items && group.collapsible_items.length > 0 && (
+                    <details class="group mt-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] open:bg-[var(--bg-surface-solid)] tactile-transition">
+                      <summary class="list-none cursor-pointer px-6 py-4 flex items-center justify-between gap-4 select-none">
+                        <div class="flex items-center gap-4">
+                          <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-brand)] text-[var(--accent-brand-ink)] border border-[var(--accent-brand-border)] font-mono text-xs transition-transform duration-240 group-open:rotate-45 shrink-0">
+                            +
+                          </span>
+                          <span class="font-display text-xl sm:text-2xl font-medium text-[var(--ink-primary)]">
+                            {group.collapsible_label || 'View Additional Rollout Assets'}
+                          </span>
+                        </div>
+                        <span class="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                          {String(group.collapsible_items.length).padStart(2, '0')} Additional Plates
+                        </span>
+                      </summary>
+
+                      <div class="px-6 pb-8 pt-6 border-t border-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-2 gap-x-6 md:gap-x-8 lg:gap-x-10 gap-y-8 md:gap-y-10 items-start">
+                        {group.collapsible_items.map((plate) => {
+                          const isWide = plate.layout === 'full' || plate.src.width / plate.src.height > 1.45;
+                          return (
+                            <figure class:list={['m-0', isWide ? 'md:col-span-2' : '']}>
+                              <button
+                                type="button"
+                                data-lightbox-trigger
+                                data-lightbox-group="visual_spread"
+                                data-lightbox-src={plate.lightboxSrc}
+                                data-lightbox-alt={plate.alt}
+                                data-lightbox-caption={plate.caption || plate.alt}
+                                class="group/card relative block w-full overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile cursor-zoom-in"
+                              >
+                                <OptimizedPicture
+                                  src={plate.src}
+                                  alt={plate.alt}
+                                  loading="lazy"
+                                  widths={[1200, 1920, 2560]}
+                                  sizes={isWide ? '(max-width: 768px) 100vw, 1440px' : '(max-width: 768px) 100vw, 50vw'}
+                                  class="w-full h-auto block"
+                                  pictureClass="block w-full"
+                                />
+                              </button>
+                              {plate.caption && (
+                                <figcaption class="mt-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                                  {plate.caption}
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        })}
+                      </div>
+                    </details>
+                  )}
+                </>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    ) : (
+      <>
+        <!-- Standard Editorial Spread Grid -->
+        <section aria-label="Editorial spreads" class="mt-16 pt-12 border-t border-[var(--border-hairline)]">
+          <div data-reveal class="flex items-center justify-between mb-8">
+            <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+              Editorial Spreads ({String(resolvedSpreads.length).padStart(2, '0')} Total Plates)
+            </p>
+            <span class="font-mono text-xs text-[var(--ink-muted)]">Click any plate to inspect full-screen</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-10 items-start">
+            {displaySpreads.map((spread) => {
+              const isWide = spread.layout === 'full' || spread.src.width / spread.src.height > 1.45;
+              return (
+                <figure class:list={['m-0', isWide ? 'md:col-span-2' : '']}>
+                  <button
+                    type="button"
+                    data-lightbox-trigger
+                    data-lightbox-group="visual_spread"
+                    data-lightbox-src={spread.lightboxSrc}
+                    data-lightbox-alt={spread.alt}
+                    data-lightbox-caption={spread.caption || spread.alt}
+                    class="group relative block w-full overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile cursor-zoom-in"
+                  >
+                    <OptimizedPicture
+                      src={spread.src}
+                      alt={spread.alt}
+                      loading="lazy"
+                      widths={[1200, 1920, 2560]}
+                      sizes={
+                        isWide
+                          ? '(max-width: 768px) 100vw, 1440px'
+                          : '(max-width: 768px) 100vw, 50vw'
+                      }
+                      class="w-full h-auto block"
+                      pictureClass="block w-full"
+                    />
+                    <span class="pointer-events-none absolute bottom-4 right-4 rounded-full bg-[#120D0C]/85 text-[#FEFEFE] border border-[#D8CBB1]/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] opacity-0 group-hover:opacity-100 tactile-transition">
+                      Expand ↗
+                    </span>
+                  </button>
+                  {spread.caption && (
+                    <figcaption class="mt-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                      {spread.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              );
+            })}
+          </div>
+        </section>
+
+        <!-- Collapsible Extended Archive Accordion -->
+        {hasArchiveToggle && (
+          <section class="mt-16">
+            <details class="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] open:bg-[var(--bg-surface-solid)] tactile-transition">
+              <summary class="list-none cursor-pointer px-6 py-6 flex items-center justify-between gap-4 select-none">
+                <div class="flex items-center gap-4">
+                  <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-brand)] text-[var(--accent-brand-ink)] border border-[var(--accent-brand-border)] font-mono text-xs transition-transform duration-240 group-open:rotate-45">
+                    +
+                  </span>
+                  <span class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink-primary)]">
+                    {data.archive_toggle_label || 'View Full Archive'}
+                  </span>
+                </div>
+                <span class="font-mono text-xs text-[var(--ink-muted)] shrink-0">
+                  {String(resolvedArchiveSpreads.length).padStart(2, '0')} Additional Plates
+                </span>
+              </summary>
+
+              <div class="px-6 pb-8 pt-6 border-t border-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-10 items-start">
+                {resolvedArchiveSpreads.map((plate) => {
+                  const isWide = plate.src.width / plate.src.height > 1.45;
+                  return (
+                    <figure class:list={['m-0', isWide ? 'md:col-span-2' : '']}>
+                      <button
+                        type="button"
+                        data-lightbox-trigger
+                        data-lightbox-group="visual_spread"
+                        data-lightbox-src={plate.lightboxSrc}
+                        data-lightbox-alt={plate.alt}
+                        data-lightbox-caption={plate.caption || plate.alt}
+                        class="group/card relative block w-full overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile cursor-zoom-in"
+                      >
+                        <OptimizedPicture
+                          src={plate.src}
+                          alt={plate.alt}
+                          loading="lazy"
+                          widths={[1200, 1920, 2560]}
+                          sizes={
+                            isWide
+                              ? '(max-width: 768px) 100vw, 1440px'
+                              : '(max-width: 768px) 100vw, 50vw'
+                          }
+                          class="w-full h-auto block"
+                          pictureClass="block w-full"
+                        />
+                      </button>
+                      {plate.caption && (
+                        <figcaption class="mt-2 font-mono text-[11px] text-[var(--ink-muted)]">
+                          {plate.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  );
+                })}
+              </div>
+            </details>
+          </section>
+        )}
+      </>
+    )}
+
+    <!-- More Visuals Bottom Strip -->
+    <section
+      aria-labelledby="more_visuals_heading"
+      class="mt-16 md:mt-24 pt-12 md:pt-16 border-t border-[var(--border-hairline)] -mx-6 sm:-mx-10 px-6 sm:px-10 overflow-x-clip"
+    >
+      <div data-reveal class="flex items-baseline justify-between mb-8">
+        <h2
+          id="more_visuals_heading"
+          class="font-display text-3xl sm:text-4xl font-medium text-[var(--ink-primary)]"
+        >
+          More Visuals
+        </h2>
+        <a
+          href="/#featured_visuals"
+          class="tactile-transition font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-accent)] hover:text-[var(--ink-accent-hover)]"
+        >
+          All Visuals →
+        </a>
+      </div>
+
+      <div
+        data-reveal-stagger="50"
+        class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 md:gap-x-8 gap-y-12 md:gap-y-16"
+      >
+        {moreVisuals.map((item) => (
+          <VisualDeckCard entry={item} compact={true} reveal={true} />
+        ))}
+      </div>
+    </section>
+  </article>
+</SiteLayout>

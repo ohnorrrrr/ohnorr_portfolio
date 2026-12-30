@@ -1,0 +1,85 @@
+---
+import { WORKFLOW_STEPS, EXPERIENCE_TIMELINE } from '../data/site_config';
+---
+
+<section
+  id="experience"
+  class="mx-auto max-w-6xl px-6 sm:px-10 pt-16 md:pt-24 scroll-mt-24"
+  aria-labelledby="workflow_experience_heading"
+>
+  <!-- How I Work -->
+  <div data-reveal class="pb-8 border-b border-[var(--border-hairline)]">
+    <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+      03 // Process & Practice
+    </p>
+    <h2
+      id="workflow_experience_heading"
+      class="mt-2 font-display text-3xl sm:text-5xl font-medium tracking-tight text-[var(--ink-primary)]"
+    >
+      How I Work & Experience
+    </h2>
+  </div>
+
+  <!-- Compact 4-Step Workflow -->
+  <div
+    data-reveal-stagger="50"
+    class="pt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6"
+  >
+    {WORKFLOW_STEPS.map((step) => (
+      <div
+        data-reveal
+        class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 flex flex-col justify-between gap-4"
+      >
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs font-medium text-[var(--ink-accent-warm)]">{step.index}</span>
+          <span class="h-px flex-1 mx-4 bg-[var(--border-hairline)]" aria-hidden="true"></span>
+        </div>
+        <div>
+          <h3 class="font-display text-2xl font-medium text-[var(--ink-primary)]">{step.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">{step.description}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- 2-Column Experience Timeline -->
+  <div class="pt-16 md:pt-20">
+    <div data-reveal class="flex items-center justify-between mb-8">
+      <h3 class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent)]">
+        Experience Timeline
+      </h3>
+      <span class="font-mono text-xs text-[var(--ink-muted)]">Product UI/UX & Visual Design</span>
+    </div>
+
+    <div
+      data-reveal-stagger="50"
+      class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6"
+    >
+      {EXPERIENCE_TIMELINE.map((item) => (
+        <article
+          data-reveal
+          class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] p-6 shadow-[var(--shadow-card)] flex flex-col justify-between gap-4"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-accent)] bg-[var(--bg-pill-subtle)] border border-[var(--border-hairline)] px-4 py-2 rounded-full">
+              {item.focus}
+            </span>
+            <span class="font-mono text-xs text-[var(--ink-muted)]">{item.period}</span>
+          </div>
+
+          <div>
+            <h4 class="font-sans text-base sm:text-lg font-medium text-[var(--ink-primary)]">
+              {item.role} <span class="text-[var(--ink-muted)] font-normal">—</span>{' '}
+              <span class="font-display text-xl sm:text-2xl font-semibold text-[var(--ink-accent-warm)]">
+                {item.company}
+              </span>
+            </h4>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+              {item.summary}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

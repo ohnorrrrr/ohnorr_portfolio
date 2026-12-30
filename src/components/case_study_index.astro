@@ -1,0 +1,217 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import OptimizedPicture from './optimized_picture.astro';
+
+interface Props {
+  workEntries: CollectionEntry<'work'>[];
+}
+
+const { workEntries } = Astro.props;
+
+const featuredList = workEntries
+  .filter((entry) => entry.data.categories.includes('featured'))
+  .sort((a, b) => (a.data.featured_order ?? 99) - (b.data.featured_order ?? 99));
+
+const productList = workEntries
+  .filter((entry) => entry.data.categories.includes('product'))
+  .sort((a, b) => (a.data.product_order ?? 99) - (b.data.product_order ?? 99));
+
+const brandList = workEntries
+  .filter((entry) => entry.data.categories.includes('brand'))
+  .sort((a, b) => (a.data.brand_order ?? 99) - (b.data.brand_order ?? 99));
+
+const tabs = [
+  { id: 'featured', label: `All Featured (${featuredList.length})`, items: featuredList },
+  { id: 'product', label: `Product UI/UX (${productList.length})`, items: productList },
+  { id: 'brand', label: `Brand & Identity (${brandList.length})`, items: brandList },
+];
+---
+
+<section
+  id="selected_work"
+  class="mx-auto max-w-6xl px-6 sm:px-10 pt-16 md:pt-24 scroll-mt-24"
+  aria-labelledby="selected_work_heading"
+>
+  <div
+    data-reveal
+    class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[var(--border-hairline)]"
+  >
+    <div class="space-y-2">
+      <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+        01 // Selected Case Studies
+      </p>
+      <h2
+        id="selected_work_heading"
+        class="font-display text-3xl sm:text-5xl font-medium tracking-tight text-[var(--ink-primary)]"
+      >
+        Product Systems & Brand Worlds
+      </h2>
+    </div>
+
+    <!-- Interactive 3-Tab Switcher -->
+    <div
+      role="tablist"
+      aria-label="Filter case studies by discipline"
+      class="inline-flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0"
+      data-case-tabs
+    >
+      {tabs.map((tab, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab_${tab.id}`}
+          aria-controls={`panel_${tab.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-tab-target={tab.id}
+          class:list={[
+            'tactile-transition whitespace-nowrap rounded-full px-4 py-2 font-mono text-xs tracking-tight border cursor-pointer',
+            idx === 0 ? 'control-pill-active' : 'control-pill-inactive',
+          ]}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Tab Panels -->
+  <div class="relative">
+    {tabs.map((tab, tabIdx) => (
+      <div
+        role="tabpanel"
+        id={`panel_${tab.id}`}
+        aria-labelledby={`tab_${tab.id}`}
+        data-tab-panel={tab.id}
+        data-reveal-stagger="50"
+        hidden={tabIdx !== 0}
+        class="divide-y divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]"
+      >
+        {tab.items.map((entry, idx) => {
+          const indexLabel = String(idx + 1).padStart(2, '0');
+          const vtName = `work_title_${entry.id}`;
+          return (
+            <a
+              href={`/work/${entry.id}`}
+              data-reveal
+              class="group relative block py-6 sm:py-8 px-2 -mx-2 rounded-xl hover:bg-[var(--bg-surface-hover)] tactile-transition"
+            >
+              <div class="grid grid-cols-12 items-baseline sm:items-center gap-y-2 gap-x-4">
+                <!-- Index -->
+                <span class="col-span-2 sm:col-span-1 font-mono text-xs text-[var(--ink-muted)] group-hover:text-[var(--ink-accent-warm)] tactile-transition">
+                  {indexLabel}
+                </span>
+
+                <!-- Title + Clear Outcome Summary (No Abrupt Ellipsis Cutoff) -->
+                <div class="col-span-10 sm:col-span-6 lg:col-span-6 pr-2">
+                  <h3
+                    data-vt-title={vtName}
+                    style={tabIdx === 0 ? `view-transition-name: ${vtName};` : undefined}
+                    class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink-primary)] group-hover:text-[var(--ink-accent-warm)] transition-all duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2"
+                  >
+                    {entry.data.title}
+                  </h3>
+                  <p class="mt-1 text-sm leading-relaxed text-[var(--ink-muted)] max-w-[54ch]">
+                    {entry.data.summary}
+                  </p>
+                </div>
+
+                <!-- Discipline Pill -->
+                <div class="col-span-8 col-start-3 sm:col-span-3 sm:col-start-auto flex sm:justify-end">
+                  <span class="inline-flex items-center rounded-full bg-[var(--bg-pill-subtle)] border border-[var(--border-hairline)] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-primary)] group-hover:border-[var(--border-accent-hover)] tactile-transition">
+                    {entry.data.discipline_label}
+                  </span>
+                </div>
+
+                <!-- Year + Arrow -->
+                <div class="col-span-2 sm:col-span-2 flex items-center justify-end gap-2 font-mono text-xs text-[var(--ink-muted)]">
+                  <span>{entry.data.year}</span>
+                  <span
+                    class="text-[var(--ink-accent-warm)] opacity-65 group-hover:opacity-100 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:-translate-y-1"
+                    aria-hidden="true"
+                  >
+                    ↗
+                  </span>
+                </div>
+              </div>
+
+              <!-- Crisp Bottom Hairline Draw-In -->
+              <span class="work-row-hairline" aria-hidden="true"></span>
+
+              <!-- Desktop Hover Cover Preview Card (Clean Natural-Ratio Cover, Zero Halo) -->
+              <div
+                aria-hidden="true"
+                class="hidden lg:block pointer-events-none absolute right-48 xl:right-56 top-1/2 -translate-y-1/2 z-30 w-fit max-w-[336px] overflow-hidden rounded-lg shadow-[var(--shadow-preview)] border border-[var(--border-hairline)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-240 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              >
+                <OptimizedPicture
+                  src={entry.data.cover}
+                  alt=""
+                  widths={[1200]}
+                  sizes="336px"
+                  loading="lazy"
+                  pictureClass="block w-fit max-w-full"
+                  class="max-h-[224px] max-w-[336px] w-auto h-auto block object-contain"
+                />
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  let tabAbort: AbortController | null = null;
+
+  function initCaseStudyTabs() {
+    if (tabAbort) tabAbort.abort();
+    tabAbort = new AbortController();
+    const { signal } = tabAbort;
+
+    const tablist = document.querySelector<HTMLElement>('[data-case-tabs]');
+    if (!tablist) return;
+
+    const buttons = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[data-tab-target]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-tab-panel]'));
+
+    const activate = (targetId: string) => {
+      buttons.forEach((btn) => {
+        const isActive = btn.dataset.tabTarget === targetId;
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.classList.toggle('control-pill-active', isActive);
+        btn.classList.toggle('control-pill-inactive', !isActive);
+      });
+
+      panels.forEach((panel) => {
+        const isActive = panel.dataset.tabPanel === targetId;
+        panel.hidden = !isActive;
+
+        // Keep view-transition-name globally unique by assigning only on the active visible panel
+        panel.querySelectorAll<HTMLElement>('[data-vt-title]').forEach((titleEl) => {
+          titleEl.style.viewTransitionName = isActive ? titleEl.dataset.vtTitle || '' : '';
+        });
+
+        // Ensure newly revealed tab rows appear immediately with zero delay
+        if (isActive) {
+          panel.querySelectorAll<HTMLElement>('[data-reveal]').forEach((row) => {
+            row.dataset.revealed = 'true';
+          });
+        }
+      });
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          if (btn.dataset.tabTarget) {
+            activate(btn.dataset.tabTarget);
+          }
+        },
+        { signal },
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCaseStudyTabs);
+</script>

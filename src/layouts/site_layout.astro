@@ -1,0 +1,107 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-sans/600.css';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
+import '../styles/global.css';
+
+import FloatingNavbar from '../components/floating_navbar.astro';
+import SiteFooter from '../components/site_footer.astro';
+import ImageLightbox from '../components/image_lightbox.astro';
+import { SITE_CONFIG } from '../data/site_config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = SITE_CONFIG.title_default,
+  description = SITE_CONFIG.description,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F5F0E6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+
+    <!-- Zero-Flash Theme Persistence Across Reloads & Astro View Transitions -->
+    <script is:inline>
+      (function () {
+        var KEY = 'ohnorr_theme';
+        function readTheme() {
+          try {
+            return window.localStorage.getItem(KEY) === 'gargantua' ? 'gargantua' : 'paper';
+          } catch (e) {
+            return 'paper';
+          }
+        }
+        function stamp(doc) {
+          var theme = readTheme();
+          if (theme === 'gargantua') {
+            doc.documentElement.dataset.theme = 'gargantua';
+          } else {
+            delete doc.documentElement.dataset.theme;
+          }
+          var meta = doc.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'gargantua' ? '#090707' : '#F5F0E6');
+          }
+        }
+
+        stamp(document);
+
+        if (!window.__ohnorrThemeSwapBound) {
+          window.__ohnorrThemeSwapBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              stamp(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            stamp(document);
+          });
+        }
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body class="bg-[var(--bg-canvas)] text-[var(--ink-primary)] font-sans antialiased">
+    <!-- Subtle Interstellar Atmosphere (Active Only in Gargantua Mode, Zero Layout Shift) -->
+    <div
+      aria-hidden="true"
+      class="gargantua-atmosphere pointer-events-none fixed inset-0 z-0 overflow-hidden"
+    >
+      <div class="gargantua-accretion absolute inset-0"></div>
+      <div class="gargantua-stars-far"></div>
+      <div class="gargantua-stars-near"></div>
+    </div>
+
+    <FloatingNavbar />
+
+    <main class="relative z-10 pt-24 sm:pt-32">
+      <slot />
+    </main>
+
+    <SiteFooter />
+    <ImageLightbox />
+
+    <script>
+      import '../scripts/theme_and_motion';
+    </script>
+  </body>
+</html>

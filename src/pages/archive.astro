@@ -1,0 +1,172 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../layouts/site_layout.astro';
+import OptimizedPicture from '../components/optimized_picture.astro';
+import { getLightboxSrc } from '../utils/lightbox_image';
+import { SITE_CONFIG } from '../data/site_config';
+
+const rawArchiveEntries = (await getCollection('archive')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const archiveEntries = await Promise.all(
+  rawArchiveEntries.map(async (entry) => ({
+    ...entry,
+    lightboxSrc: await getLightboxSrc(entry.data.image),
+  })),
+);
+
+const categories = ['All', 'Flyer', 'Cover Art', 'Study'] as const;
+const counts = {
+  All: archiveEntries.length,
+  Flyer: archiveEntries.filter((e) => e.data.category === 'Flyer').length,
+  'Cover Art': archiveEntries.filter((e) => e.data.category === 'Cover Art').length,
+  Study: archiveEntries.filter((e) => e.data.category === 'Study').length,
+};
+---
+
+<SiteLayout
+  title={`Archive — ${SITE_CONFIG.short_name}`}
+  description="Curated studio wall of event flyers, cover art drafts, milestone graphics, and experimental side pieces by Onemena Ikoyo (Øhnorr)."
+>
+  <section class="mx-auto max-w-6xl px-6 sm:px-10 pt-8 sm:pt-12">
+    <!-- Top Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-[var(--border-hairline)]">
+      <a
+        href="/"
+        class="tactile-transition inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--ink-muted)] hover:text-[var(--ink-accent-warm)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Back Home</span>
+      </a>
+      <span class="font-mono text-xs text-[var(--ink-muted)]">
+        {String(archiveEntries.length).padStart(2, '0')} Cataloged Pieces
+      </span>
+    </div>
+
+    <!-- Header & Filter Chips -->
+    <header class="pt-10 sm:pt-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-[var(--border-hairline)]">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-accent-warm)]">
+          Archive & Selected Flyers
+        </p>
+        <h1 class="mt-2 font-display text-4xl sm:text-6xl font-medium tracking-tight leading-[1.04] text-[var(--ink-primary)]">
+          Flyers, Cover Drafts & Side Pieces
+        </h1>
+        <p class="mt-4 text-base text-[var(--ink-muted)]">
+          A curated wall of event flyers, alternate cover drafts, milestone graphics, and experimental visual pieces. Click any plate to inspect full-screen.
+        </p>
+      </div>
+
+      <div
+        class="inline-flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0"
+        role="group"
+        aria-label="Filter archive items"
+        data-archive-filters
+      >
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            data-archive-filter={cat}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'tactile-transition whitespace-nowrap rounded-full px-4 py-2 font-mono text-xs border cursor-pointer',
+              idx === 0 ? 'control-pill-active' : 'control-pill-inactive',
+            ]}
+          >
+            {cat} ({counts[cat]})
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <!-- Archive Masonry Wall (Gestalt Rhythm: 8px image->title, 4px title->desc, 32px card->next card) -->
+    <div class="mt-12 columns-1 sm:columns-2 lg:columns-3 gap-x-6 md:gap-x-8">
+      {archiveEntries.map((item) => (
+        <figure
+          data-archive-card
+          data-archive-category={item.data.category}
+          class="m-0 mb-8 break-inside-avoid flex flex-col"
+        >
+          <button
+            type="button"
+            data-lightbox-trigger
+            data-lightbox-group="archive_wall"
+            data-lightbox-src={item.lightboxSrc}
+            data-lightbox-alt={item.data.alt}
+            data-lightbox-caption={`${item.data.title} (${item.data.year}) — ${item.data.note}`}
+            class="group relative block w-full overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] card-tactile cursor-zoom-in"
+          >
+            <OptimizedPicture
+              src={item.data.image}
+              alt={item.data.alt}
+              loading="lazy"
+              widths={[1200, 1920]}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              class="w-full h-auto block"
+              pictureClass="block w-full"
+            />
+            <span class="pointer-events-none absolute top-4 left-4 rounded-full bg-[#120D0C]/85 text-[#D8CBB1] border border-[#D8CBB1]/20 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+              {item.data.category}
+            </span>
+          </button>
+          <figcaption class="mt-2 flex items-baseline justify-between gap-4">
+            <div class="min-w-0">
+              <h2 class="font-display text-xl font-medium text-[var(--ink-primary)] truncate">
+                {item.data.title}
+              </h2>
+              <p class="mt-1 text-xs text-[var(--ink-muted)] line-clamp-1">
+                {item.data.note}
+              </p>
+            </div>
+            <span class="font-mono text-[11px] text-[var(--ink-muted)] shrink-0">{item.data.year}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  let archiveAbort: AbortController | null = null;
+
+  function initArchiveFilters() {
+    if (archiveAbort) archiveAbort.abort();
+    archiveAbort = new AbortController();
+    const { signal } = archiveAbort;
+
+    const container = document.querySelector<HTMLElement>('[data-archive-filters]');
+    if (!container) return;
+
+    const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-archive-filter]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-archive-card]'));
+
+    const applyFilter = (category: string) => {
+      buttons.forEach((btn) => {
+        const active = btn.dataset.archiveFilter === category;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('control-pill-active', active);
+        btn.classList.toggle('control-pill-inactive', !active);
+      });
+
+      cards.forEach((card) => {
+        const match = category === 'All' || card.dataset.archiveCategory === category;
+        card.hidden = !match;
+      });
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          if (btn.dataset.archiveFilter) {
+            applyFilter(btn.dataset.archiveFilter);
+          }
+        },
+        { signal },
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initArchiveFilters);
+</script>

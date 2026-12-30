@@ -1,0 +1,118 @@
+---
+import type { ImageMetadata } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import AmbientDeckStage from './ambient_deck_stage.astro';
+
+interface Props {
+  entry: CollectionEntry<'visuals'>;
+  compact?: boolean;
+  reveal?: boolean;
+}
+
+const { entry, compact = false, reveal = false } = Astro.props;
+const { data } = entry;
+
+const allPlates: ImageMetadata[] = [];
+if (data.spread_groups && data.spread_groups.length > 0) {
+  for (const group of data.spread_groups) {
+    for (const item of group.items) allPlates.push(item.src);
+    if (group.collapsible_items) {
+      for (const plate of group.collapsible_items) allPlates.push(plate.src);
+    }
+  }
+} else {
+  for (const spread of data.spreads) allPlates.push(spread.src);
+  if (data.archive_spreads) {
+    for (const plate of data.archive_spreads) allPlates.push(plate.src);
+  }
+}
+
+const totalPlates = allPlates.length;
+const backingPlates = allPlates
+  .filter((img) => img.src !== data.cover.src)
+  .slice(0, 2);
+
+const leftBacking = backingPlates[0] ?? data.cover;
+const rightBacking = backingPlates[1] ?? leftBacking;
+
+const isLandscape = data.cover.width / data.cover.height > 1.35;
+const isPitchDeck =
+  isLandscape ||
+  Boolean(data.project_tag && data.project_tag.toLowerCase().includes('pitch deck'));
+
+const badgeText =
+  totalPlates > 0
+    ? `${totalPlates} ${isPitchDeck && data.spread_groups?.length === 1 ? 'slides' : 'plates'} ↗`
+    : 'View spread ↗';
+
+// Match dedicated hero stage logic in /visuals/[slug] for shared-element cover transitions
+const hasGroups = Boolean(data.spread_groups && data.spread_groups.length > 0);
+const isSingleDeck =
+  data.spread_groups?.length === 1 && data.spread_groups[0].layout_mode === 'deck';
+const showDedicatedHeroStage =
+  !hasGroups || isSingleDeck || entry.id === 'alafia_collective_rollouts';
+const coverTransitionName =
+  !compact && showDedicatedHeroStage ? `visual_cover_${entry.id}` : undefined;
+---
+
+<a href={`/visuals/${entry.id}`} data-reveal={reveal ? '' : undefined} class="group block">
+  <AmbientDeckStage
+    cover={data.cover}
+    coverAlt={data.cover_alt}
+    backingLeft={leftBacking}
+    backingRight={rightBacking}
+    aspectClass="aspect-[4/3]"
+    frontSizeClass="max-h-[82%] max-w-[74%]"
+    backingSizeClass="max-h-[72%] max-w-[64%]"
+    orientation={isLandscape ? 'landscape' : 'standard'}
+    compact={compact}
+    frontWidths={compact ? [1200] : [1200, 1920]}
+    frontSizes={compact ? '(max-width: 640px) 100vw, 33vw' : '(max-width: 768px) 100vw, 50vw'}
+    frontTransitionName={coverTransitionName}
+  />
+
+  <!-- Title + Deliverable + Inline Hover Metadata Badge (16px stage->title, 4px title->subtitle) -->
+  {compact ? (
+    <div class="mt-4">
+      <div class="flex items-baseline justify-between gap-2">
+        <h3 class="font-display text-xl sm:text-2xl font-medium text-[var(--ink-primary)] group-hover:text-[var(--ink-accent-warm)] tactile-transition truncate">
+          {data.title}
+        </h3>
+        <span
+          aria-hidden="true"
+          class="deck-inline-badge hidden [@media(hover:hover)_and_(pointer:fine)]:inline-block font-mono text-[11px] tracking-[0.04em] text-[var(--ink-accent-warm)] shrink-0"
+        >
+          {badgeText}
+        </span>
+      </div>
+      <p class="mt-1 text-xs sm:text-sm text-[var(--ink-muted)] line-clamp-1">
+        {data.deliverable}
+      </p>
+    </div>
+  ) : (
+    <div class="mt-4 flex items-baseline justify-between gap-4">
+      <div class="min-w-0">
+        <h4
+          transition:name={`visual_title_${entry.id}`}
+          class="font-display text-2xl sm:text-[1.7rem] leading-tight font-medium text-[var(--ink-primary)] group-hover:text-[var(--ink-accent-warm)] tactile-transition"
+        >
+          {data.title}
+        </h4>
+        <p class="mt-1 text-sm text-[var(--ink-muted)]">
+          {data.deliverable}
+        </p>
+      </div>
+      <div class="flex items-baseline gap-2 font-mono text-xs shrink-0">
+        <span
+          aria-hidden="true"
+          class="deck-inline-badge hidden [@media(hover:hover)_and_(pointer:fine)]:inline-block text-[11px] tracking-[0.04em] text-[var(--ink-accent-warm)]"
+        >
+          {badgeText}
+        </span>
+        <span class="text-[var(--ink-muted)]">
+          {data.year}
+        </span>
+      </div>
+    </div>
+  )}
+</a>

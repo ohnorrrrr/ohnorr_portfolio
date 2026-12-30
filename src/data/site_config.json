@@ -1,0 +1,121 @@
+{
+  "name": "Onemena Ikoyo (Øhnorr)",
+  "short_name": "Øhnorr",
+  "title_default": "Onemena Ikoyo (Øhnorr) — Product (UI/UX) & Visual Designer",
+  "description": "Product (UI/UX) & Visual Designer based in Lagos crafting clear software interfaces and bold cultural identities.",
+  "hero": {
+    "intro": "Product (UI/UX) & Visual Designer crafting",
+    "highlight_primary": "clear software interfaces",
+    "highlight_secondary": "bold cultural identities."
+  },
+  "email": "ohnorr265@gmail.com",
+  "coordinates": "6.5244° N, 3.3792° E — LAGOS, NG",
+  "availability": "AVAILABLE FOR ROLES & SELECT COMMISSIONS",
+  "quote": "\"It's not possible. No, it's necessary.\"",
+  "disciplines": [
+    "Product & SaaS UI/UX",
+    "Brand Identity",
+    "Music Rollouts",
+    "Editorial & Art Direction"
+  ],
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/ohnorrrrr/",
+    "behance": "https://www.behance.net/ohnorrrrr",
+    "audio": "https://solo.to/ohnorr"
+  },
+  "nav_links": [
+    {
+      "label": "Selected Work",
+      "href": "/#selected_work",
+      "external": false
+    },
+    {
+      "label": "Visuals",
+      "href": "/#featured_visuals",
+      "external": false
+    },
+    {
+      "label": "Experience",
+      "href": "/#experience",
+      "external": false
+    },
+    {
+      "label": "Archive",
+      "href": "/archive",
+      "external": false
+    }
+  ],
+  "workflow_steps": [
+    {
+      "index": "01",
+      "title": "Direction",
+      "description": "Define the audience, the real problem to solve, and the mood the work needs to carry."
+    },
+    {
+      "index": "02",
+      "title": "Visual World",
+      "description": "Lock in typography, color, texture, and grid references before touching layouts."
+    },
+    {
+      "index": "03",
+      "title": "Design & Build",
+      "description": "Develop concepts, compose interfaces and artwork, and refine through tight feedback rounds."
+    },
+    {
+      "index": "04",
+      "title": "Rollout Ready",
+      "description": "Consistent files delivered for product engineering, print, digital, social, and 3D formats."
+    }
+  ],
+  "experience_timeline": [
+    {
+      "role": "Product & Visual Designer",
+      "company": "AXEL CYBER",
+      "period": "2023 – Present",
+      "focus": "Product & Visual",
+      "summary": "Delivered brand identities, marketing graphics, and interface assets across multiple tech agency client projects."
+    },
+    {
+      "role": "Visual Designer",
+      "company": "Saharan Style",
+      "period": "2025 – Present",
+      "focus": "Visual & Brand",
+      "summary": "Built editorial social series and digital zine layouts for a Pan-African culture magazine spanning music, film, and lifestyle."
+    },
+    {
+      "role": "Visual & Brand Designer",
+      "company": "RetroBlaak",
+      "period": "2025 – Present",
+      "focus": "Visual & Brand",
+      "summary": "Designed brand assets, logo updates, Electronic Press Kits, and web layouts for a talent agency roster and integrated beatstore."
+    },
+    {
+      "role": "Product Design Team Lead",
+      "company": "Tatizo",
+      "period": "2024 – 2025",
+      "focus": "Product UI/UX",
+      "summary": "Directed end-to-end UX architecture, multi-view project management workflows, and business analytics dashboards across a 44-screen SaaS suite."
+    },
+    {
+      "role": "Visual Designer",
+      "company": "Nayliving",
+      "period": "2025",
+      "focus": "Visual & Brand",
+      "summary": "Designed mindful, calm, nature-inspired campaign carousels and event posters for a holistic wellness community to drive workshop turnout."
+    },
+    {
+      "role": "Lead Product & Visual Designer",
+      "company": "Qataloog",
+      "period": "2024",
+      "focus": "Product & Visual",
+      "summary": "Created clean, accessible product visuals and marketing campaigns for a digital publishing and learning platform."
+    },
+    {
+      "role": "Solo Product & Brand Designer",
+      "company": "Roomify",
+      "period": "2023 – 2024",
+      "focus": "Product & Visual",
+      "summary": "Built the complete brand identity, marketing graphics, and mobile housing/roommate-matching UX from the ground up."
+    }
+  ]
+}

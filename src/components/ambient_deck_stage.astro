@@ -1,0 +1,221 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import OptimizedPicture from './optimized_picture.astro';
+
+interface Props {
+  cover: ImageMetadata;
+  coverAlt: string;
+  backingLeft: ImageMetadata;
+  backingRight: ImageMetadata;
+  aspectClass?: string;
+  frontSizeClass?: string;
+  backingSizeClass?: string;
+  orientation?: 'standard' | 'landscape';
+  compact?: boolean;
+  frontWidths?: number[];
+  frontSizes?: string;
+  frontTransitionName?: string;
+}
+
+const {
+  cover,
+  coverAlt,
+  backingLeft,
+  backingRight,
+  aspectClass = 'aspect-[4/3]',
+  frontSizeClass = 'max-h-[82%] max-w-[74%]',
+  backingSizeClass = 'max-h-[72%] max-w-[64%]',
+  orientation = 'standard',
+  compact = false,
+  frontWidths = [1200, 1920],
+  frontSizes = '(max-width: 768px) 100vw, 50vw',
+  frontTransitionName,
+} = Astro.props;
+
+// Lightweight 64px feathered radial aura source (rendered visibly ONLY in Gargantua mode)
+const auraSource = await getImage({
+  src: cover,
+  width: 64,
+  format: 'webp',
+  quality: 60,
+});
+---
+
+<div
+  data-visual-deck
+  data-deck-orientation={orientation}
+  data-deck-compact={compact ? 'true' : undefined}
+  class:list={[
+    'visual-deck-stage relative bg-transparent border-0 ring-0 shadow-none overflow-visible flex items-center justify-center',
+    aspectClass,
+  ]}
+>
+  <!-- Feathered Radial Cosmic Aura (Hidden in Paper Mode; Zero Box Edge in Gargantua Mode) -->
+  <div
+    aria-hidden="true"
+    class="deck-aura pointer-events-none absolute -inset-6 z-0"
+  >
+    <img
+      src={auraSource.src}
+      alt=""
+      aria-hidden="true"
+      width={auraSource.attributes.width}
+      height={auraSource.attributes.height}
+      loading="lazy"
+      decoding="async"
+      class="w-full h-full object-cover blur-3xl saturate-150"
+    />
+  </div>
+
+  <!-- Left Backing Card (Tucked Behind Front Cover at Rest, Emerges on Desktop Hover) -->
+  <div
+    aria-hidden="true"
+    class="deck-back deck-back-left pointer-events-none hidden [@media(hover:hover)_and_(pointer:fine)]:flex absolute inset-0 items-center justify-center z-10"
+  >
+    <OptimizedPicture
+      src={backingLeft}
+      alt=""
+      widths={[480, 720]}
+      quality={82}
+      includeNative={false}
+      sizes="(max-width: 768px) 40vw, 240px"
+      loading="lazy"
+      pictureClass="flex items-center justify-center w-full h-full"
+      class:list={[backingSizeClass, 'deck-back-art w-auto h-auto object-contain rounded-md']}
+    />
+  </div>
+
+  <!-- Right Backing Card (Tucked Behind Front Cover at Rest, Emerges on Desktop Hover) -->
+  <div
+    aria-hidden="true"
+    class="deck-back deck-back-right pointer-events-none hidden [@media(hover:hover)_and_(pointer:fine)]:flex absolute inset-0 items-center justify-center z-10"
+  >
+    <OptimizedPicture
+      src={backingRight}
+      alt=""
+      widths={[480, 720]}
+      quality={82}
+      includeNative={false}
+      sizes="(max-width: 768px) 40vw, 240px"
+      loading="lazy"
+      pictureClass="flex items-center justify-center w-full h-full"
+      class:list={[backingSizeClass, 'deck-back-art w-auto h-auto object-contain rounded-md']}
+    />
+  </div>
+
+  <!-- Front Hero Cover (Floating Print on Paper / Specular Monolith in Gargantua, 100% Unobstructed) -->
+  <div
+    class="deck-front relative z-20 w-full h-full flex items-center justify-center"
+    style={frontTransitionName ? `view-transition-name: ${frontTransitionName};` : undefined}
+  >
+    <OptimizedPicture
+      src={cover}
+      alt={coverAlt}
+      widths={frontWidths}
+      quality={100}
+      sizes={frontSizes}
+      loading="lazy"
+      pictureClass="flex items-center justify-center w-full h-full"
+      class:list={[frontSizeClass, 'deck-front-art w-auto h-auto object-contain rounded-md']}
+    />
+  </div>
+</div>
+
+<script>
+  let deckAbortController: AbortController | null = null;
+  const activeRafs = new Set<number>();
+
+  function cleanupDeckListeners() {
+    if (deckAbortController) {
+      deckAbortController.abort();
+      deckAbortController = null;
+    }
+    activeRafs.forEach((id) => window.cancelAnimationFrame(id));
+    activeRafs.clear();
+  }
+
+  function initVisualDeckCards() {
+    cleanupDeckListeners();
+
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!canHover || prefersReduced) return;
+
+    const stages = Array.from(document.querySelectorAll<HTMLElement>('[data-visual-deck]'));
+    if (!stages.length) return;
+
+    deckAbortController = new AbortController();
+    const { signal } = deckAbortController;
+
+    stages.forEach((stage) => {
+      let rafId = 0;
+      let latestX = 0;
+      let latestY = 0;
+      let isHovered = false;
+
+      const apply = () => {
+        rafId = 0;
+        if (!isHovered) return;
+        stage.style.setProperty('--mx', latestX.toFixed(3));
+        stage.style.setProperty('--my', latestY.toFixed(3));
+      };
+
+      stage.addEventListener(
+        'pointerenter',
+        (e: PointerEvent) => {
+          if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+          isHovered = true;
+        },
+        { signal },
+      );
+
+      stage.addEventListener(
+        'pointermove',
+        (e: PointerEvent) => {
+          if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+          isHovered = true;
+          const rect = stage.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          latestX = Math.max(-1, Math.min(1, nx));
+          latestY = Math.max(-1, Math.min(1, ny));
+
+          if (stage.dataset.moving !== 'true') {
+            stage.dataset.moving = 'true';
+          }
+
+          if (!rafId) {
+            rafId = window.requestAnimationFrame(() => {
+              activeRafs.delete(rafId);
+              apply();
+            });
+            activeRafs.add(rafId);
+          }
+        },
+        { signal },
+      );
+
+      stage.addEventListener(
+        'pointerleave',
+        () => {
+          isHovered = false;
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            activeRafs.delete(rafId);
+            rafId = 0;
+          }
+          delete stage.dataset.moving;
+          stage.style.setProperty('--mx', '0');
+          stage.style.setProperty('--my', '0');
+        },
+        { signal },
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initVisualDeckCards);
+  document.addEventListener('astro:before-swap', cleanupDeckListeners);
+</script>

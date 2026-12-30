@@ -1,0 +1,89 @@
+---
+import type { ImageMetadata } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import AmbientDeckStage from './ambient_deck_stage.astro';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  reveal?: boolean;
+}
+
+const { entry, reveal = false } = Astro.props;
+const { data } = entry;
+
+// Pull presentation slides for hover deck emergence (works for standard decks, gallery_groups, and Roomify hybrid)
+const allSlides: ImageMetadata[] = [];
+if (data.is_flagship_hybrid) {
+  if (data.ui_section?.slides) {
+    for (const s of data.ui_section.slides) allSlides.push(s.src);
+  }
+  if (data.brand_section?.groups) {
+    for (const g of data.brand_section.groups) {
+      for (const s of g.slides) allSlides.push(s.src);
+    }
+  } else if (data.brand_section?.slides) {
+    for (const s of data.brand_section.slides) allSlides.push(s.src);
+  }
+} else if (data.gallery_groups && data.gallery_groups.length > 0) {
+  for (const g of data.gallery_groups) {
+    for (const s of g.slides) allSlides.push(s.src);
+  }
+} else {
+  for (const s of data.slides) allSlides.push(s.src);
+}
+
+const backingSlides = allSlides
+  .filter((img) => img.src !== data.cover.src)
+  .slice(0, 2);
+
+const leftBacking = backingSlides[0] ?? data.cover;
+const rightBacking = backingSlides[1] ?? leftBacking;
+
+// Use diagonal landscape fan-out for wide UI decks and wide covers so slides stay framed cleanly
+const isWideDeck =
+  data.showcase_layout === 'deck' ||
+  data.cover.width / data.cover.height > 1.2 ||
+  leftBacking.width / leftBacking.height > 1.2;
+
+const totalCount = allSlides.length;
+const badgeText =
+  totalCount > 0
+    ? `${totalCount} ${data.showcase_layout === 'deck' ? 'slides' : 'plates'} ↗`
+    : 'View case study ↗';
+---
+
+<a href={`/work/${entry.id}`} data-reveal={reveal ? '' : undefined} class="group block">
+  <AmbientDeckStage
+    cover={data.cover}
+    coverAlt={data.cover_alt}
+    backingLeft={leftBacking}
+    backingRight={rightBacking}
+    aspectClass="aspect-[16/10]"
+    frontSizeClass="max-h-[82%] max-w-[82%]"
+    backingSizeClass="max-h-[72%] max-w-[70%]"
+    orientation={isWideDeck ? 'landscape' : 'standard'}
+    frontWidths={[1200, 1920]}
+    frontSizes="(max-width: 768px) 100vw, 50vw"
+  />
+
+  <!-- Title + Summary + Inline Hover Metadata Badge (16px stage->title, 4px title->summary) -->
+  <div class="mt-4 flex items-baseline justify-between gap-4">
+    <div class="min-w-0">
+      <h3 class="font-display text-2xl sm:text-3xl font-medium text-[var(--ink-primary)] group-hover:text-[var(--ink-accent-warm)] tactile-transition">
+        {data.title}
+      </h3>
+      <p class="mt-1 text-sm text-[var(--ink-muted)] line-clamp-1">{data.summary}</p>
+    </div>
+    <div class="flex items-baseline gap-2 font-mono text-xs shrink-0">
+      <span
+        aria-hidden="true"
+        class="deck-inline-badge hidden [@media(hover:hover)_and_(pointer:fine)]:inline-block text-[11px] tracking-[0.04em] text-[var(--ink-accent-warm)]"
+      >
+        {badgeText}
+      </span>
+      <span class="text-[var(--ink-muted)]">
+        {data.discipline_label}
+      </span>
+    </div>
+  </div>
+</a>

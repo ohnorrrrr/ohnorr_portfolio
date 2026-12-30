@@ -1,0 +1,700 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #F5F0E6;
+  --color-sand: #D8CBB1;
+  --color-oxblood: #530F06;
+  --color-obsidian: #120D0C;
+  --color-muted: #5C534C;
+  --color-light: #FEFEFE;
+  --color-hairline: rgba(18, 13, 12, 0.12);
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Paper Mode (Default Editorial Light) */
+  --bg-canvas: #F5F0E6;
+  --bg-surface: rgba(216, 203, 177, 0.24);
+  --bg-surface-solid: #F5F0E6;
+  --bg-surface-elevated: rgba(245, 240, 230, 0.95);
+  --bg-surface-hover: rgba(216, 203, 177, 0.25);
+  --bg-pill-subtle: rgba(216, 203, 177, 0.5);
+  --bg-discipline-pill: rgba(216, 203, 177, 0.2);
+
+  --ink-primary: #120D0C;
+  --ink-secondary: #5C534C;
+  --ink-muted: #5C534C;
+  --ink-accent: #530F06;
+  --ink-accent-hover: #120D0C;
+  --ink-accent-warm: #530F06;
+  --ink-quote: #5C534C;
+
+  --border-hairline: rgba(18, 13, 12, 0.12);
+  --border-strong: rgba(18, 13, 12, 0.24);
+  --border-subtle-pill: rgba(18, 13, 12, 0.14);
+  --border-accent-hover: rgba(83, 15, 6, 0.28);
+
+  --accent-brand: #530F06;
+  --accent-brand-hover: #120D0C;
+  --accent-brand-ink: #FEFEFE;
+  --accent-brand-border: transparent;
+  --accent-dot: #530F06;
+  --accent-dot-ring: rgba(83, 15, 6, 0.42);
+  --accent-hairline-draw: #530F06;
+
+  --control-active-bg: #120D0C;
+  --control-active-ink: #FEFEFE;
+  --control-active-border: #120D0C;
+
+  --scrim-from: #F5F0E6;
+  --scrim-via: rgba(245, 240, 230, 0.75);
+
+  --pill-bg: rgba(18, 13, 12, 0.9);
+  --pill-drawer-bg: rgba(18, 13, 12, 0.95);
+  --pill-border: rgba(216, 203, 177, 0.2);
+
+  --shadow-card: 0 1px 2px rgba(18, 13, 12, 0.04), 0 8px 24px -10px rgba(18, 13, 12, 0.1);
+  --shadow-card-hover: 0 2px 4px rgba(18, 13, 12, 0.06), 0 20px 44px -14px rgba(18, 13, 12, 0.18);
+  --shadow-preview: 0 12px 32px -10px rgba(18, 13, 12, 0.2), 0 2px 8px -2px rgba(18, 13, 12, 0.1);
+  --shadow-pill: 0 8px 24px -8px rgba(18, 13, 12, 0.28), 0 1px 3px rgba(18, 13, 12, 0.14);
+  --shadow-hero-cover: 0 16px 40px -12px rgba(18, 13, 12, 0.2), 0 4px 12px -4px rgba(18, 13, 12, 0.1);
+}
+
+html[data-theme="gargantua"] {
+  color-scheme: dark;
+
+  /* Gargantua Mode (Interstellar Event-Horizon Dark) */
+  --bg-canvas: #090707;
+  --bg-surface: #130F0E;
+  --bg-surface-solid: #130F0E;
+  --bg-surface-elevated: rgba(27, 21, 19, 0.94);
+  --bg-surface-hover: rgba(200, 125, 50, 0.08);
+  --bg-pill-subtle: rgba(216, 203, 177, 0.12);
+  --bg-discipline-pill: rgba(27, 21, 19, 0.85);
+
+  --ink-primary: #F5F0E6;
+  --ink-secondary: #D8CBB1;
+  --ink-muted: #9E9384;
+  --ink-accent: #D8CBB1;
+  --ink-accent-hover: #F5F0E6;
+  --ink-accent-warm: #E3B47E;
+  --ink-quote: #D8CBB1;
+
+  --border-hairline: rgba(216, 203, 177, 0.14);
+  --border-strong: rgba(216, 203, 177, 0.28);
+  --border-subtle-pill: rgba(216, 203, 177, 0.16);
+  --border-accent-hover: rgba(200, 125, 50, 0.42);
+
+  --accent-brand: #530F06;
+  --accent-brand-hover: #6E160A;
+  --accent-brand-ink: #FEFEFE;
+  --accent-brand-border: rgba(200, 125, 50, 0.34);
+  --accent-dot: #C87D32;
+  --accent-dot-ring: rgba(200, 125, 50, 0.55);
+  --accent-hairline-draw: #C87D32;
+
+  --control-active-bg: #F5F0E6;
+  --control-active-ink: #090707;
+  --control-active-border: #F5F0E6;
+
+  --scrim-from: #090707;
+  --scrim-via: rgba(9, 7, 7, 0.78);
+
+  --pill-bg: rgba(19, 15, 14, 0.9);
+  --pill-drawer-bg: rgba(19, 15, 14, 0.96);
+  --pill-border: rgba(200, 125, 50, 0.24);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 28px -12px rgba(0, 0, 0, 0.65);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.5), 0 20px 44px -14px rgba(200, 125, 50, 0.16);
+  --shadow-preview: 0 16px 36px -10px rgba(0, 0, 0, 0.72), 0 2px 10px -2px rgba(200, 125, 50, 0.14);
+  --shadow-pill: 0 10px 28px -8px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(200, 125, 50, 0.14);
+  --shadow-hero-cover: 0 20px 48px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(216, 203, 177, 0.12);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 260ms ease, color 260ms ease;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    overflow-x: clip;
+    transition: background-color 260ms ease, color 260ms ease;
+  }
+
+  ::selection {
+    background-color: var(--accent-brand);
+    color: var(--accent-brand-ink);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--ink-accent-warm);
+    outline-offset: 2px;
+  }
+}
+
+/* Smooth cross-fade across surfaces during manual theme toggle */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
+  transition-duration: 260ms !important;
+  transition-timing-function: ease !important;
+}
+
+.tactile-transition {
+  transition-property: background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-reading-scrim {
+  background: linear-gradient(to bottom, var(--scrim-from) 0%, var(--scrim-via) 65%, transparent 100%);
+}
+
+/* Semantic Active / Inactive Control Pills (Tabs, Archive Filters, Sticky Jump Nav) */
+.control-pill-active {
+  background-color: var(--control-active-bg);
+  color: var(--control-active-ink);
+  border-color: var(--control-active-border);
+}
+
+.control-pill-inactive {
+  background-color: transparent;
+  color: var(--ink-muted);
+  border-color: var(--border-subtle-pill);
+}
+
+.control-pill-inactive:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.jump-link-active {
+  background-color: var(--control-active-bg);
+  color: var(--control-active-ink);
+}
+
+.jump-link-inactive {
+  background-color: transparent;
+  color: var(--ink-muted);
+}
+
+.jump-link-inactive:hover {
+  color: var(--ink-primary);
+}
+
+/* Brand Ø Gravitational Hover + Gargantua Luminous Halo */
+.ohnorr-gravity {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+
+html[data-theme="gargantua"] .ohnorr-gravity {
+  filter: drop-shadow(0 0 8px rgba(200, 125, 50, 0.38));
+}
+
+.ohnorr-gravity-trigger:hover .ohnorr-gravity,
+.ohnorr-gravity-trigger:focus-visible .ohnorr-gravity {
+  transform: rotate(-6deg) scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(216, 203, 177, 0.48));
+}
+
+html[data-theme="gargantua"] .ohnorr-gravity-trigger:hover .ohnorr-gravity,
+html[data-theme="gargantua"] .ohnorr-gravity-trigger:focus-visible .ohnorr-gravity {
+  filter: drop-shadow(0 0 14px rgba(200, 125, 50, 0.62));
+}
+
+.ohnorr-gravity.is-orbiting {
+  animation: ohnorr_orbit_pulse 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ohnorr_orbit_pulse {
+  0% {
+    transform: rotate(0deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* Navbar Eclipse / Orbital Ring Switch */
+.eclipse-icon {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms ease, filter 240ms ease;
+  transform-origin: center;
+}
+
+.eclipse-core {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+  transform-origin: center;
+}
+
+.eclipse-ring {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, stroke 240ms ease;
+  transform-origin: center;
+}
+
+html[data-theme="gargantua"] .eclipse-icon {
+  transform: rotate(180deg);
+  filter: drop-shadow(0 0 6px rgba(200, 125, 50, 0.55));
+}
+
+html[data-theme="gargantua"] .eclipse-ring {
+  stroke: #E3B47E;
+  opacity: 1;
+}
+
+/* Tasteful Interstellar Atmosphere (Visible ONLY in Gargantua Mode) */
+.gargantua-atmosphere {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 320ms ease, visibility 320ms ease;
+}
+
+html[data-theme="gargantua"] .gargantua-atmosphere {
+  opacity: 1;
+  visibility: visible;
+}
+
+.gargantua-accretion {
+  background:
+    radial-gradient(ellipse 68% 46% at 50% -4%, rgba(200, 125, 50, 0.13) 0%, rgba(83, 15, 6, 0.24) 38%, transparent 74%),
+    radial-gradient(ellipse 42% 30% at 88% 22%, rgba(200, 125, 50, 0.07) 0%, transparent 70%);
+}
+
+.gargantua-stars-far,
+.gargantua-stars-near {
+  position: absolute;
+  inset: -128px;
+  will-change: transform;
+}
+
+.gargantua-stars-far {
+  opacity: 0.22;
+  background-image:
+    radial-gradient(1px 1px at 24px 36px, rgba(245, 240, 230, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 142px 94px, rgba(216, 203, 177, 0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 268px 188px, rgba(245, 240, 230, 0.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 312px 48px, rgba(227, 180, 126, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 84px 236px, rgba(245, 240, 230, 0.75) 50%, transparent 100%);
+  background-size: 360px 280px;
+  animation: cosmic_drift_far 60s linear infinite;
+}
+
+.gargantua-stars-near {
+  opacity: 0.14;
+  background-image:
+    radial-gradient(1.25px 1.25px at 64px 128px, rgba(245, 240, 230, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 210px 64px, rgba(200, 125, 50, 0.85) 50%, transparent 100%),
+    radial-gradient(1.25px 1.25px at 340px 260px, rgba(216, 203, 177, 0.75) 50%, transparent 100%);
+  background-size: 420px 340px;
+  animation: cosmic_drift_near 60s linear infinite;
+}
+
+@keyframes cosmic_drift_far {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-48px, -36px, 0);
+  }
+}
+
+@keyframes cosmic_drift_near {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(36px, -48px, 0);
+  }
+}
+
+/* Footer Accent Seam in Gargantua Mode */
+html[data-theme="gargantua"] #contact_footer {
+  border-top-color: rgba(200, 125, 50, 0.28);
+  box-shadow: inset 0 1px 0 rgba(227, 180, 126, 0.12);
+}
+
+/* Masked Editorial Hero Entrance (Vertical + Right Buffer Protects Serif Descenders & Italic Swashes) */
+.hero-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-top: 0.14em;
+  padding-bottom: 0.18em;
+  padding-right: 0.1em;
+  margin-top: -0.14em;
+  margin-bottom: -0.18em;
+  margin-right: -0.1em;
+}
+
+.hero-mask-inner {
+  display: inline-block;
+  animation: hero_line_rise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+.hero-reveal-fade {
+  animation: hero_fade_rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+@keyframes hero_line_rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 104%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero_fade_rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Lightweight Scroll Choreography (Progressive Enhancement — Never Traps Invisible Content) */
+html.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+html.motion-ready [data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Selected Work Row Bottom Hairline Draw-In */
+.work-row-hairline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--accent-hairline-draw);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.group:hover .work-row-hairline,
+.group:focus-visible .work-row-hairline {
+  transform: scaleX(1);
+}
+
+/* Magnetic Micro-Pull Button Base */
+[data-magnetic] {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-magnetic][data-magnetic-active="true"] {
+  transition:
+    transform 70ms ease-out,
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Live Telemetry Pulse (Availability Dot + Breathing Lagos Clock Colon) */
+.availability-pulse-ring {
+  background-color: var(--accent-dot-ring);
+  animation: availability_ring_pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes availability_ring_pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.clock-colon {
+  display: inline-block;
+  animation: clock_colon_breathe 1s ease-in-out infinite;
+}
+
+@keyframes clock_colon_breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+
+.hairline-border {
+  border-color: var(--border-hairline);
+}
+
+.card-tactile {
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-tactile:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--border-accent-hover);
+}
+
+/* 3-Stage Borderless Editorial Visual Deck Cards */
+.visual-deck-stage {
+  --mx: 0;
+  --my: 0;
+}
+
+/* Feathered Radial Cosmic Aura: Hidden in Paper, Zero-Box Bleed in Gargantua */
+.visual-deck-stage .deck-aura {
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 0.9) 18%, rgba(0, 0, 0, 0.38) 54%, transparent 100%);
+  mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 0.9) 18%, rgba(0, 0, 0, 0.38) 54%, transparent 100%);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="gargantua"] .visual-deck-stage .deck-aura {
+  opacity: 0.34;
+}
+
+.visual-deck-stage .deck-front {
+  transform: none;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Paper Mode: Floating Gallery Print Layered Shadows */
+.visual-deck-stage .deck-front-art {
+  box-shadow:
+    0 4px 12px rgba(18, 13, 12, 0.08),
+    0 18px 36px -8px rgba(18, 13, 12, 0.16);
+  transition: box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.visual-deck-stage .deck-back-art {
+  box-shadow: 0 12px 28px -6px rgba(18, 13, 12, 0.18);
+  transition: box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Gargantua Mode: Luminous Monolith Specular Rim + Deep Void Shadow */
+html[data-theme="gargantua"] .visual-deck-stage .deck-front-art {
+  box-shadow:
+    0 0 0 1px rgba(245, 240, 230, 0.12),
+    0 20px 44px -10px rgba(0, 0, 0, 0.75);
+}
+
+html[data-theme="gargantua"] .visual-deck-stage .deck-back-art {
+  box-shadow:
+    0 0 0 1px rgba(245, 240, 230, 0.12),
+    0 18px 38px -10px rgba(0, 0, 0, 0.75);
+}
+
+.visual-deck-stage .deck-back {
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.88) rotate(0deg);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inline Metadata Hover Badge (Off Artwork, Beside Year / Discipline) */
+.deck-inline-badge {
+  opacity: 0;
+  transform: translate3d(-4px, 0, 0);
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .visual-deck-stage[data-moving="true"] .deck-aura,
+  .visual-deck-stage[data-moving="true"] .deck-front,
+  .visual-deck-stage[data-moving="true"] .deck-back {
+    transition:
+      transform 80ms ease-out,
+      opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Paper Mode: Deepened Print Shadow on Hover */
+  .group:hover .visual-deck-stage .deck-front-art,
+  .group:focus-visible .visual-deck-stage .deck-front-art {
+    box-shadow:
+      0 12px 24px rgba(18, 13, 12, 0.1),
+      0 28px 52px -10px rgba(18, 13, 12, 0.24);
+  }
+
+  /* Gargantua Mode: Aura Bloom + Magnetic Drift + Warm Specular Rim */
+  html[data-theme="gargantua"] .group:hover .visual-deck-stage .deck-aura,
+  html[data-theme="gargantua"] .group:focus-visible .visual-deck-stage .deck-aura {
+    opacity: 0.62;
+    transform: translate3d(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * 10px), 0) scale(1.08);
+  }
+
+  html[data-theme="gargantua"] .group:hover .visual-deck-stage .deck-front-art,
+  html[data-theme="gargantua"] .group:focus-visible .visual-deck-stage .deck-front-art {
+    box-shadow:
+      0 0 0 1px rgba(227, 180, 126, 0.35),
+      0 0 28px -6px rgba(227, 180, 126, 0.22),
+      0 28px 56px -12px rgba(0, 0, 0, 0.85);
+  }
+
+  html[data-theme="gargantua"] .group:hover .visual-deck-stage .deck-back-art,
+  html[data-theme="gargantua"] .group:focus-visible .visual-deck-stage .deck-back-art {
+    box-shadow:
+      0 0 0 1px rgba(227, 180, 126, 0.28),
+      0 20px 42px -10px rgba(0, 0, 0, 0.82);
+  }
+
+  .group:hover .visual-deck-stage .deck-front,
+  .group:focus-visible .visual-deck-stage .deck-front {
+    transform: translate3d(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 6px - 6px), 0)
+      scale(1.03)
+      rotate(calc(var(--mx, 0) * 1.5deg));
+  }
+
+  .group:hover .visual-deck-stage .deck-back-left,
+  .group:focus-visible .visual-deck-stage .deck-back-left {
+    opacity: 1;
+    transform: translate3d(calc(-52px + var(--mx, 0) * -16px), calc(-4px + var(--my, 0) * 10px), 0)
+      rotate(calc(-8deg + var(--mx, 0) * -4deg))
+      scale(0.94);
+  }
+
+  .group:hover .visual-deck-stage .deck-back-right,
+  .group:focus-visible .visual-deck-stage .deck-back-right {
+    opacity: 1;
+    transform: translate3d(calc(52px + var(--mx, 0) * 16px), calc(4px + var(--my, 0) * -10px), 0)
+      rotate(calc(8deg + var(--mx, 0) * 4deg))
+      scale(0.94);
+  }
+
+  /* Compact 3-column More Visuals cards keep fan-out framed inside narrower stage */
+  .group:hover .visual-deck-stage[data-deck-compact="true"] .deck-back-left,
+  .group:focus-visible .visual-deck-stage[data-deck-compact="true"] .deck-back-left {
+    transform: translate3d(calc(-36px + var(--mx, 0) * -12px), calc(-4px + var(--my, 0) * 8px), 0)
+      rotate(calc(-7deg + var(--mx, 0) * -3deg))
+      scale(0.92);
+  }
+
+  .group:hover .visual-deck-stage[data-deck-compact="true"] .deck-back-right,
+  .group:focus-visible .visual-deck-stage[data-deck-compact="true"] .deck-back-right {
+    transform: translate3d(calc(36px + var(--mx, 0) * 12px), calc(4px + var(--my, 0) * -8px), 0)
+      rotate(calc(7deg + var(--mx, 0) * 3deg))
+      scale(0.92);
+  }
+
+  /* Landscape Pitch Decks (e.g. Didi B "Chéri Coco") fan diagonally upward/downward */
+  .group:hover .visual-deck-stage[data-deck-orientation="landscape"] .deck-back-left,
+  .group:focus-visible .visual-deck-stage[data-deck-orientation="landscape"] .deck-back-left {
+    opacity: 1;
+    transform: translate3d(calc(-28px + var(--mx, 0) * -12px), calc(-22px + var(--my, 0) * 10px), 0)
+      rotate(calc(-3.5deg + var(--mx, 0) * -2deg))
+      scale(0.94);
+  }
+
+  .group:hover .visual-deck-stage[data-deck-orientation="landscape"] .deck-back-right,
+  .group:focus-visible .visual-deck-stage[data-deck-orientation="landscape"] .deck-back-right {
+    opacity: 1;
+    transform: translate3d(calc(28px + var(--mx, 0) * 12px), calc(18px + var(--my, 0) * -10px), 0)
+      rotate(calc(3.5deg + var(--mx, 0) * 2deg))
+      scale(0.94);
+  }
+
+  .group:hover .deck-inline-badge,
+  .group:focus-visible .deck-inline-badge {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-mask-inner,
+  .hero-reveal-fade,
+  .gargantua-stars-far,
+  .gargantua-stars-near,
+  .availability-pulse-ring,
+  .clock-colon {
+    animation: none !important;
+  }
+
+  html.motion-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .tactile-transition,
+  .ohnorr-gravity,
+  .card-tactile,
+  .eclipse-icon,
+  .work-row-hairline,
+  [data-magnetic],
+  .visual-deck-stage .deck-aura,
+  .visual-deck-stage .deck-front,
+  .visual-deck-stage .deck-front-art,
+  .visual-deck-stage .deck-back,
+  .visual-deck-stage .deck-back-art,
+  .deck-inline-badge {
+    transition-duration: 1ms !important;
+  }
+
+  .ohnorr-gravity-trigger:hover .ohnorr-gravity,
+  .group:hover .visual-deck-stage .deck-front,
+  html[data-theme="gargantua"] .group:hover .visual-deck-stage .deck-aura {
+    transform: none !important;
+  }
+
+  .group:hover .visual-deck-stage .deck-back {
+    opacity: 0 !important;
+    transform: none !important;
+  }
+}
